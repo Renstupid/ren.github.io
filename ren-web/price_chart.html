@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Firebase 查價圖表</title>
+  <link rel="stylesheet" href="price_chart.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script type="module" src="chart-firebase.js"></script>
+</head>
+<body>
+  <header class="navbar" id="navbar">
+    <div class="nav-content">
+      <a href="index.html" class="logo">
+        <img src="images/logo.png" alt="logo" />
+        <span>Rens</span>
+      </a>
+      <nav>
+        <a href="index.html">首頁</a>
+        <a href="price_chart.html">村綠匯率</a>
+        <a href="#" onclick="goToMap(); return false;">地圖</a>
+        <a href="#" onclick="goToYoutube(); return false;">YouTube</a>
+        <a href="#" onclick="goToGithub(); return false;">GitHub</a>
+        <a href="#" onclick="goToThirdParty();return false;">Unity</a>
+      </nav>
+    </div>
+    <button type="button" class="hamburger" id="hamburgerBtn" aria-label="開啟選單">
+      ☰
+    </button>
+  </header>
+
+  <main>
+    <h2>查價走勢圖（Firebase）</h2>
+    <section class="toggle-group">
+      <button type="button" id="avgBtn" class="active">均價</button>
+      <button type="button" id="totalBtn">總價</button>
+    </section>
+    <canvas id="priceChart"></canvas>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

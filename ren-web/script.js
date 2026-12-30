@@ -14,11 +14,17 @@ window.addEventListener('scroll', function () {
     }
   });
 
-  function goToGithib() {
+  function goToMap() {
+    window.open("https://wkd.gg/minecraft/world-explorer/?s=1.egYyNi40LjGVv-u9xa6Qq2sAgASsn7UBoonWBYLsgEf5PuIyAAEOAQIEBgcTFBUXGSAhIiM&latest=release", "_blank");
+  }
+  function goToGithub() {
     window.open("https://github.com/Renstupid/", "_blank");
   }
   function goToYoutube() {
     window.open("https://www.youtube.com/", "_blank");
+  }
+  function goToThirdParty() {
+    window.open("https://assetstore.unity.com/zh-CN", "_blank");
   }
 
   

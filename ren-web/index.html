@@ -4,27 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rens.net</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="index.css" />
 </head>
 <body>
-  <header class="navbar" id="navbar"> 
+  <header class="navbar" id="navbar">
     <div class="nav-content">
-      <div class="logo">
+      <a href="index.html" class="logo">
         <img src="images/logo.png" alt="logo" />
-        <span>
-          <a>Rens</a>
-        </span>
-      </div>
+        <span>Rens</span>
+      </a>
       <nav>
         <a href="index.html">首頁</a>
-        <a href="convert.html">村綠匯率</a>
-        <a href="#">地圖</a>
-        <a href="#" onclick="goToYoutube()">Youtube</a>
-        <a href="#" onclick="goToGithib()">Github</a>
-        <a href="#">合作</a>
+        <a href="price_chart.html">村綠匯率</a>
+        <a href="#" onclick="goToMap(); return false;">地圖</a>
+        <a href="#" onclick="goToYoutube(); return false;">YouTube</a>
+        <a href="#" onclick="goToGithub(); return false;">GitHub</a>
+        <a href="#" onclick="goToThirdParty();return false;">Unity</a>
       </nav>
     </div>
-    <button class="hamburger" id="hamburgerBtn">
+    <button type="button" class="hamburger" id="hamburgerBtn" aria-label="開啟選單">
       ☰
     </button>
   </header>
@@ -32,42 +30,40 @@
   <section class="hero">
     <div class="hero-text">
       <h2>Real life in American Truck</h2>
-      <h1>利柏翰小雞雞超臭</h1>     
+      <h1>利柏翰小雞雞超臭</h1>
     </div>
   </section>
 
   <section class="feature-section">
     <div class="feature-card">
-      <img src="images/1.png" alt="observer">
+      <img src="images/1.jpg" alt="observer">
       <h3>程式自動化管理</h3>
       <p>無須指令，自動保護</p>
       <p>大便的圖形介面<br>配合自動權限保護</p>
       <p>不必煩惱建築被破壞</p>
     </div>
     <div class="feature-card">
-      <img src="images/2.png" alt="bedrock">
+      <img src="images/2.jpg" alt="bedrock">
       <h3>如同基岩般穩定</h3>
       <p>用心保護你的創作</p>
       <p>高規格架設<br>沒有記憶體<br>固態硬碟 隨時備份</p>
       <p>前所未有的順暢、安心</p>
     </div>
     <div class="feature-card">
-      <img src="images/3.png" alt="carto">
+      <img src="images/3.jpg" alt="carto">
       <h3>全新地圖生成</h3>
       <p>經典，卻不再單調</p>
       <p>全新地圖生成演算法<br>打造生態巧思</p>
       <p>重拾原味探索樂趣</p>
     </div>
     <div class="feature-card">
-      <img src="images/4.png" alt="ore">
+      <img src="images/4.jpg" alt="ore">
       <h3>防透視採集</h3>
       <p>重新愛上資源蒐集</p>
       <p>杜絕透視挖礦。<br>資源自動重生<br>適合喜好經營的玩家</p>
       <p>發揮個人後勤能力</p>
     </div>
-
   </section>
-  
 
   <script src="script.js"></script>
 </body>
