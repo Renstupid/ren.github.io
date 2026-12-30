@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>留言板 - Rens.net</title>
+  <link rel="stylesheet" href="guestbook.css" />
+</head>
+<body>
+  <header class="navbar" id="navbar">
+    <div class="nav-content">
+      <a href="index.html" class="logo">
+        <img src="images/logo.png" alt="logo" />
+        <span>Rens</span>
+      </a>
+      <nav class="nav-menu">
+        <a href="index.html">首頁</a>
+        <a href="price_chart.html">村綠匯率</a>
+        <a href="guestbook.html">留言板</a>
+        <a href="#" onclick="goToMap(); return false;">地圖</a>
+        <a href="#" onclick="goToYoutube(); return false;">YouTube</a>
+        <a href="#" onclick="goToGithub(); return false;">GitHub</a>
+        <a href="#" onclick="goToThirdParty(); return false;">Unity</a>
+      </nav>
+    </div>
+    <div class="auth-area" id="authArea">
+      <span class="auth-user-name" id="authUserName" hidden></span>
+      <button type="button" class="auth-btn" id="authBtn" disabled>載入中...</button>
+    </div>
+    <button type="button" class="hamburger" id="hamburgerBtn" aria-label="開啟選單">
+      ☰
+    </button>
+  </header>
+
+  <main>
+    <h2>朋友留言板</h2>
+
+    <!-- 撰寫留言卡片 -->
+    <section class="guestbook-card">
+      <div id="loginPrompt" class="login-prompt">
+        <p>登入 Google 帳號後即可留下訊息</p>
+        <button type="button" class="auth-btn" id="inlineLoginBtn">Google 登入留言</button>
+      </div>
+
+      <form id="commentForm" class="comment-form" hidden>
+        <p class="posting-as">以 <strong id="postingAs"></strong> 的身分留言</p>
+        <textarea
+          id="commentInput"
+          rows="3"
+          maxlength="500"
+          placeholder="想說什麼都可以寫在這裡..."
+          required
+        ></textarea>
+        <div class="form-footer">
+          <span id="charCount" class="char-count">0 / 500</span>
+          <button type="submit" id="submitBtn" class="submit-btn">送出留言</button>
+        </div>
+        <p id="formStatus" class="form-status" role="status"></p>
+      </form>
+    </section>
+
+    <!-- 留言列表 -->
+    <section id="commentList" class="comment-list">
+      <p class="empty-msg">載入留言中...</p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+  <script type="module" src="guestbook.js"></script>
+</body>
+</html>
