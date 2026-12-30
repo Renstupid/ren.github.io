@@ -143,11 +143,11 @@ header.navbar {
   justify-content: center;
   gap: 2rem;
   padding: 3rem 1rem;
-  background-color: #f8fbfd;
+  background-color: #cdeaf5;
 }
 
 .feature-card {
-  background-color: #f2f8fb;
+  background-color: white;
   width: 250px;
   padding: 1.5rem;
   border-radius: 8px;
