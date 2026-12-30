@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>文心蘭分析系統</title>
+</head>
+<body>
+    <h1>📷 上傳圖片進行花苞分析</h1>
+    <form action="/analyze" method="post" enctype="multipart/form-data">
+        <input type="file" name="file" accept="image/*" capture="environment"><br><br>
+        <input type="submit" value="上傳分析">
+    </form>
+
+    {% if result %}
+    <h2>分析結果</h2>
+    <ul>
+        <li>花朵數：{{ result.flowers }}</li>
+        <li>花苞數：{{ result.buds }}</li>
+        <li>開花比例：{{ result.flower_ratio }}</li>
+        <li>評分：{{ result.score }}</li>
+    </ul>
+    <img src="/static/result.jpg" alt="分析後圖片" style="max-width:90%;">
+    {% endif %}
+</body>
+</html>
