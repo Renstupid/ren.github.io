@@ -180,6 +180,10 @@ main h2 {
   color: #475569;
 }
 
+.login-prompt p {
+  text-align: center;
+}
+
 .comment-form {
   display: flex;
   flex-direction: column;
