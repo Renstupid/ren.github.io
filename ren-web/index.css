@@ -93,7 +93,7 @@ header.navbar {
 /* 主視覺區 */
 .hero {
   height: 70vh;
-  background-image: url('images/banner1.jpg');
+  background-image: url('images/banner2.jpg');
   background-size: cover;
   background-position: center;
   position: relative;
@@ -119,12 +119,13 @@ header.navbar {
 .hero h1 {
   margin-bottom: 2rem;
   font-size: 1.5rem;
+  color: #76d1df;
 }
 
 .hero h2 {
   font-size: 3rem;
   margin-bottom: 15rem;
-  color: #f7c600;
+  color: #42165a;
 }
 
 /* 內文區塊 */
