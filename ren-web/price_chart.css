@@ -34,8 +34,9 @@ header.navbar {
   justify-content: space-between;
   align-items: center;
   flex: 1;
+  min-width: 0;
   width: 100%;
-  padding: 1rem 2rem;
+  padding: 1rem 1.25rem 1rem 2rem;
 }
 
 /* Logo 區域（圖片＋文字整塊可點回首頁、去底線與紫色） */
@@ -71,6 +72,7 @@ header.navbar {
 .navbar nav {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 1.25rem;
   text-align: left;
@@ -90,6 +92,59 @@ header.navbar {
 
 .navbar nav a:hover {
   color: #00bcd4;
+}
+
+/* 右上角登入／登出區塊 */
+.auth-area {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+  padding-right: 2rem;
+}
+
+.auth-user-name {
+  color: #f1f5f9;
+  font-size: 0.92rem;
+  font-weight: 500;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.auth-btn {
+  padding: 0.4rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background-color: rgba(14, 125, 140, 0.92);
+  color: #ffffff;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s, opacity 0.2s;
+}
+
+.auth-btn:hover:not(:disabled) {
+  background-color: #00bcd4;
+}
+
+.auth-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.auth-btn.logout {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.auth-btn.logout:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+[hidden] {
+  display: none !important;
 }
 
 /* 漢堡選單按鈕：桌機預設隱藏 */
@@ -146,6 +201,9 @@ canvas {
   }
 
   .nav-content {
+    width: auto;
+    flex: 1;
+    min-width: 0;
     padding: 0;
   }
 
@@ -155,6 +213,21 @@ canvas {
 
   .logo span {
     font-size: 1.25rem;
+  }
+
+  .auth-area {
+    padding-right: 0.25rem;
+    gap: 0.4rem;
+  }
+
+  .auth-user-name {
+    max-width: 80px;
+    font-size: 0.82rem;
+  }
+
+  .auth-btn {
+    padding: 0.32rem 0.65rem;
+    font-size: 0.82rem;
   }
 
   /* 收合選單：預設隱藏，滿寬深色下拉 */
@@ -189,15 +262,18 @@ canvas {
   }
 
   .hamburger {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
+    min-width: 44px;
+    min-height: 44px;
     font-size: 1.75rem;
     line-height: 1;
     background: none;
     border: none;
     color: white;
     cursor: pointer;
-    padding: 0.25rem 0.5rem;
   }
 
   main {
