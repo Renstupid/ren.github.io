@@ -65,7 +65,7 @@ header.navbar {
   opacity: 0.8;
 }
 
-/* 導覽連結（與 price_chart.css 對齊一致，去底線與點擊後紫色） */
+/* 導覽連結（桌機橫排，與 price_chart.css 對齊一致） */
 .navbar nav {
   display: flex;
   align-items: center;
@@ -83,7 +83,7 @@ header.navbar {
   color: rgb(114, 196, 240);
   text-decoration: none;
   font-size: 1rem;
-  transition: color 0.3s;
+  transition: color 0.3s, background-color 0.2s;
 }
 
 .navbar nav a:hover {
@@ -113,6 +113,7 @@ header.navbar {
 
 .hero-text {
   position: relative;
+  padding: 0 1rem;
 }
 
 .hero h1 {
@@ -177,49 +178,97 @@ header.navbar {
   line-height: 1.5;
 }
 
-/* 平常：桌機用橫排 */
-.nav-menu {
-  display: flex;
-  gap: 1rem;
-}
-
-/* 桌機模式下不顯示漢堡按鈕（須放在 @media 之前，手機模式才不會被蓋掉） */
+/* 桌機模式下隱藏漢堡按鈕 */
 .hamburger {
   display: none;
 }
 
 /* 手機模式 */
 @media (max-width: 768px) {
-  .nav-content {
+  header.navbar {
     padding: 0.75rem 1rem;
   }
 
-  .nav-menu {
-    display: none; /* 預設隱藏選單 */
+  .nav-content {
+    padding: 0;
+  }
+
+  .logo img {
+    height: 34px;
+  }
+
+  .logo span {
+    font-size: 1.25rem;
+  }
+
+  /* 收合選單：預設隱藏，滿寬深色下拉 */
+  .navbar nav {
+    display: none;
     flex-direction: column;
-    background-color: #333;
+    align-items: stretch;
+    gap: 0.25rem;
     position: absolute;
-    top: 60px;
-    right: 20px;
-    padding: 1rem;
-    border-radius: 8px;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    padding: 0.75rem 1rem 1rem;
+    background-color: rgba(34, 34, 34, 0.96);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
   }
 
-  .hero {
-    height: 300px;
+  .navbar nav.active {
+    display: flex;
   }
 
-  .nav-menu.active {
-    display: flex; /* 點到按鈕才顯示 */
+  .navbar nav a,
+  .navbar nav a:visited {
+    width: 100%;
+    padding: 0.75rem 0.5rem;
+    border-radius: 6px;
+    font-size: 1.05rem;
+  }
+
+  .navbar nav a:hover {
+    background-color: rgba(255, 255, 255, 0.08);
   }
 
   .hamburger {
     display: block;
-    font-size: 2rem;
+    flex-shrink: 0;
+    font-size: 1.75rem;
+    line-height: 1;
     background: none;
     border: none;
     color: white;
     cursor: pointer;
-    padding-right: 1rem;
+    padding: 0.25rem 0.5rem;
+  }
+
+  /* 修正手機版 Hero 比例，避免大 margin 撐爆 */
+  .hero {
+    height: auto;
+    min-height: 360px;
+    padding: 6rem 1.25rem 2.5rem;
+  }
+
+  .hero h2 {
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+    line-height: 1.3;
+  }
+
+  .hero h1 {
+    font-size: 1.15rem;
+    margin-bottom: 0;
+  }
+
+  .feature-section {
+    padding: 2rem 1rem;
+    gap: 1.25rem;
+  }
+
+  .feature-card {
+    width: 100%;
+    max-width: 340px;
   }
 }

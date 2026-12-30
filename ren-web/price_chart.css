@@ -11,7 +11,7 @@ body {
   text-align: center;
 }
 
-/* 導覽列（直接套用 index.css 的深色黑條背景） */
+/* 導覽列（常駐深色黑條背景） */
 header.navbar {
   position: fixed;
   top: 0;
@@ -67,7 +67,7 @@ header.navbar {
   opacity: 0.8;
 }
 
-/* 導覽連結（中英文水平垂直對齊、不斷行、去底線與紫色） */
+/* 導覽連結（桌機橫排，中英文水平垂直對齊、不斷行、去底線與紫色） */
 .navbar nav {
   display: flex;
   align-items: center;
@@ -85,7 +85,7 @@ header.navbar {
   color: rgb(114, 196, 240);
   text-decoration: none;
   font-size: 1rem;
-  transition: color 0.3s;
+  transition: color 0.3s, background-color 0.2s;
 }
 
 .navbar nav a:hover {
@@ -95,23 +95,6 @@ header.navbar {
 /* 漢堡選單按鈕：桌機預設隱藏 */
 .hamburger {
   display: none;
-}
-
-/* 手機模式 */
-@media (max-width: 768px) {
-  .nav-content {
-    padding: 0.75rem 1rem;
-  }
-
-  .hamburger {
-    display: block;
-    font-size: 2rem;
-    background: none;
-    border: none;
-    color: white;
-    cursor: pointer;
-    padding-right: 1rem;
-  }
 }
 
 /* 主內容與圖表（預留上方固定黑條高度） */
@@ -124,7 +107,7 @@ main h2 {
   color: #1f2937;
 }
 
-/* 切換按鈕群組（補回被全域重設歸零的間距） */
+/* 切換按鈕群組 */
 .toggle-group {
   display: inline-flex;
   gap: 0.5rem;
@@ -132,7 +115,7 @@ main h2 {
 }
 
 .toggle-group button {
-  padding: 0.4rem 1.2rem;
+  padding: 0.45rem 1.25rem;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
   background-color: #ffffff;
@@ -154,4 +137,79 @@ canvas {
   height: auto; /* 若需固定高度 600px，請在 Chart.js 設定 maintainAspectRatio: false */
   margin: auto;
   display: block;
+}
+
+/* 手機模式 */
+@media (max-width: 768px) {
+  header.navbar {
+    padding: 0.75rem 1rem;
+  }
+
+  .nav-content {
+    padding: 0;
+  }
+
+  .logo img {
+    height: 34px;
+  }
+
+  .logo span {
+    font-size: 1.25rem;
+  }
+
+  /* 收合選單：預設隱藏，滿寬深色下拉 */
+  .navbar nav {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    padding: 0.75rem 1rem 1rem;
+    background-color: rgba(34, 34, 34, 0.96);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  }
+
+  .navbar nav.active {
+    display: flex;
+  }
+
+  .navbar nav a,
+  .navbar nav a:visited {
+    width: 100%;
+    padding: 0.75rem 0.5rem;
+    border-radius: 6px;
+    font-size: 1.05rem;
+  }
+
+  .navbar nav a:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .hamburger {
+    display: block;
+    flex-shrink: 0;
+    font-size: 1.75rem;
+    line-height: 1;
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+  }
+
+  main {
+    padding: 5rem 0.75rem 1.5rem;
+  }
+
+  main h2 {
+    font-size: 1.25rem;
+  }
+
+  .toggle-group button {
+    padding: 0.5rem 1.4rem;
+    font-size: 1rem;
+  }
 }
