@@ -175,7 +175,7 @@ header.navbar {
 .hero h1 {
   margin-bottom: 2rem;
   font-size: 1.5rem;
-  color: #76d1df;
+  color: #a460f1;
 }
 
 .hero h2 {
@@ -349,4 +349,113 @@ header.navbar {
     width: 100%;
     max-width: 340px;
   }
+}
+
+/* 全螢幕載入遮罩 */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background-color: rgba(206, 201, 206, 0.971);
+  color: #ffffff;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+.loader.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.spinner {
+  width: 44px;
+  height: 44px;
+  border: 4px solid rgba(79, 77, 77, 0.2);
+  border-top-color: #00bcd4;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loader p {
+  font-size: clamp(1.6rem, 6vw, 3rem);
+  letter-spacing: 0.15em;
+  text-indent: 0.15em; /* 抵銷最後一個字右側的字距空白 */
+  text-align: center;
+  padding: 0 1rem;     /* 避免手機版貼到螢幕邊緣 */
+  transform: translateX(20px);
+  color: #50207b81;
+  animation: breathe 1.8s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% {
+    opacity: 0.35;
+    text-shadow: 0 0 4px rgba(0, 188, 212, 0.2);
+  }
+  50% {
+    opacity: 1;
+    text-shadow: 0 0 12px rgba(175, 231, 238, 0.85);
+  }
+}
+
+/* 頁腳 */
+.site-footer {
+  background-color: rgba(49, 48, 48, 0.92);
+  color: #e2e8f0;
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+}
+
+.footer-content {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.footer-views {
+  font-size: 0.95rem;
+  color: #cbd5e1;
+}
+
+.footer-views span {
+  color: #26c6da;
+  font-weight: 600;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+.footer-links a,
+.footer-links a:visited {
+  color: rgb(114, 196, 240);
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: color 0.2s;
+}
+
+.footer-links a:hover {
+  color: #00bcd4;
+}
+
+.footer-copy {
+  font-size: 0.85rem;
+  color: #94a3b8;
 }

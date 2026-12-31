@@ -7,6 +7,10 @@
   <link rel="stylesheet" href="index.css" />
 </head>
 <body>
+  <div id="loader" class="loader">
+    <img src="images/tohka.gif" alt="載入中" class="loader-gif" />
+    <p>載入中...</p>
+  </div>
   <header class="navbar" id="navbar">
     <div class="nav-content">
       <a href="index.html" class="logo">
@@ -34,7 +38,7 @@
 
   <section class="hero">
     <div class="hero-text">
-      <h2>Galaxy</h2>
+      <h2> </h2>
       <h1>Always</h1>
     </div>
   </section>
@@ -69,6 +73,23 @@
       <p>A SMOOTH CRIMAL!</p>
     </div>
   </section>
+  
+  <footer class="site-footer">
+    <div class="footer-content">
+      <p class="footer-views">瀏覽次數：<span id="viewCount">--</span></p>
+      <div class="footer-links">
+        <a href="index.html">首頁</a>
+        <a href="guestbook.html">留言板</a>
+      </div>
+      <p class="footer-copy">© 2026 Rens.net</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script type="module" src="firebase-auth.js"></script>
+  <script type="module" src="view-counter.js"></script>
+</body>
+</html>
 
   <script src="script.js"></script>
   <script type="module" src="firebase-auth.js"></script>

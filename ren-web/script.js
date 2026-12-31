@@ -43,6 +43,20 @@ function goToMap() {
   );
 }
 
+const startTime = Date.now();
+const minDisplayMs = 1000; 
+
+const hideLoader = () => {
+  const loader = document.getElementById('loader');
+  if (!loader) return;
+  const elapsed = Date.now() - startTime;
+  const remaining = Math.max(0, minDisplayMs - elapsed);
+  setTimeout(() => loader.classList.add('hidden'), remaining);
+};
+
+window.addEventListener('load', hideLoader);
+setTimeout(hideLoader, 3000);
+
 function goToGithub() {
   window.open('https://github.com/Renstupid/', '_blank', 'noopener,noreferrer');
 }

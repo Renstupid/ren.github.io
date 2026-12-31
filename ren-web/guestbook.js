@@ -191,3 +191,14 @@ onSnapshot(
     commentList.appendChild(errMsg);
   }
 );
+
+import { getDoc } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+const viewCountEl = document.getElementById("viewCount");
+if (viewCountEl) {
+  getDoc(doc(db, "stats", "homepage"))
+    .then((snap) => {
+      viewCountEl.textContent = snap.exists() ? snap.data().views : 0;
+    })
+    .catch((err) => console.error("讀取瀏覽次數失敗：", err));
+}
