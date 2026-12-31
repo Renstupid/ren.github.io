@@ -44,7 +44,7 @@ function goToMap() {
 }
 
 const startTime = Date.now();
-const minDisplayMs = 1000; 
+const minDisplayMs = 3000; 
 
 const hideLoader = () => {
   const loader = document.getElementById('loader');
