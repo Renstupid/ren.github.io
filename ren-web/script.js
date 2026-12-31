@@ -35,6 +35,23 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+// 全螢幕載入遮罩（包在 IIFE 內避免變數撞名）
+(() => {
+  const startTime = Date.now();
+  const minDisplayMs = 3000;
+
+  const hideLoader = () => {
+    const loader = document.getElementById('loader');
+    if (!loader) return;
+    const elapsed = Date.now() - startTime;
+    const remaining = Math.max(0, minDisplayMs - elapsed);
+    setTimeout(() => loader.classList.add('hidden'), remaining);
+  };
+
+  window.addEventListener('load', hideLoader);
+  setTimeout(hideLoader, 3000);
+})();
+
 function goToMap() {
   window.open(
     'https://wkd.gg/minecraft/world-explorer/?s=1.egYyNi40LjGVv-u9xa6Qq2sAgASsn7UBoonWBYLsgEf5PuIyAAEOAQIEBgcTFBUXGSAhIiM&latest=release',
@@ -42,20 +59,6 @@ function goToMap() {
     'noopener,noreferrer'
   );
 }
-
-const startTime = Date.now();
-const minDisplayMs = 3000; 
-
-const hideLoader = () => {
-  const loader = document.getElementById('loader');
-  if (!loader) return;
-  const elapsed = Date.now() - startTime;
-  const remaining = Math.max(0, minDisplayMs - elapsed);
-  setTimeout(() => loader.classList.add('hidden'), remaining);
-};
-
-window.addEventListener('load', hideLoader);
-setTimeout(hideLoader, 3000);
 
 function goToGithub() {
   window.open('https://github.com/Renstupid/', '_blank', 'noopener,noreferrer');
