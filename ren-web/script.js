@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // 全螢幕載入遮罩（包在 IIFE 內避免變數撞名）
 (() => {
   const startTime = Date.now();
-  const minDisplayMs = 3000;
+  const minDisplayMs = 1500;
 
   const hideLoader = () => {
     const loader = document.getElementById('loader');

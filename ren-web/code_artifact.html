@@ -1,0 +1,3614 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>星光驛站：大失錨紀元</title>
+<style>
+  :root {
+    --amber: #ffb347;
+    --gold: #f2cf7e;
+    --ember: #ff7e36;
+    --indigo-deep: #060a18;
+    --indigo-mid: #121a35;
+    --cyan: #5be2ff;
+    --crimson: #ff4f5e;
+    --violet: #a970ff;
+    --panel-bg: rgba(12, 16, 32, 0.86);
+    --panel-border: rgba(242, 207, 126, 0.35);
+    --text-main: #f8f1df;
+    --text-muted: #b7b19e;
+    --serif: "Noto Serif TC", "PMingLiU", "MingLiU", "Songti TC", Georgia, serif;
+    --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--indigo-deep);
+    color: var(--text-main);
+    font-family: var(--sans);
+    user-select: none;
+    touch-action: none;
+  }
+
+  #gameCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+  }
+
+  .ui-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .interactive {
+    pointer-events: auto;
+  }
+
+  /* Top right utility controls */
+  #topRightControls {
+    position: fixed;
+    top: 14px;
+    right: 16px;
+    z-index: 40;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .pill-btn {
+    background: rgba(14, 19, 38, 0.78);
+    border: 1px solid rgba(242, 207, 126, 0.36);
+    color: var(--gold);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-family: var(--sans);
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pill-btn:hover {
+    background: rgba(242, 207, 126, 0.18);
+    border-color: var(--amber);
+    box-shadow: 0 0 14px rgba(255, 179, 71, 0.28);
+    transform: translateY(-1px);
+  }
+
+  .pill-btn:active {
+    transform: scale(0.97);
+  }
+
+  .pill-btn.active {
+    background: linear-gradient(135deg, rgba(255, 179, 71, 0.35), rgba(255, 126, 54, 0.22));
+    border-color: var(--amber);
+    color: #fff6dc;
+    box-shadow: 0 0 16px rgba(255, 179, 71, 0.35);
+  }
+
+  .pill-btn.cyan {
+    border-color: rgba(91, 226, 255, 0.45);
+    color: var(--cyan);
+  }
+  .pill-btn.cyan.active {
+    background: rgba(91, 226, 255, 0.22);
+    border-color: var(--cyan);
+    color: #e6fbff;
+    box-shadow: 0 0 16px rgba(91, 226, 255, 0.35);
+  }
+
+  /* Title Screen */
+  #titleOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 12vh;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  #titleOverlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-18px);
+  }
+
+  .title-badge {
+    font-size: 12px;
+    letter-spacing: 0.38em;
+    color: var(--gold);
+    opacity: 0.85;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+  }
+
+  .title-main {
+    font-family: var(--serif);
+    font-size: clamp(44px, 7vw, 76px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #fff4d4;
+    margin: 0;
+    text-shadow: 0 0 28px rgba(255, 179, 71, 0.55), 0 6px 24px rgba(0, 0, 0, 0.85);
+  }
+
+  .title-sub {
+    font-family: var(--serif);
+    font-size: clamp(14px, 2vw, 19px);
+    letter-spacing: 0.26em;
+    color: var(--gold);
+    margin: 12px 0 34px 0;
+    opacity: 0.92;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+  }
+
+  .title-actions {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .cta-btn {
+    background: linear-gradient(135deg, #ffb347 0%, #f2cf7e 55%, #ff8c42 100%);
+    color: #1c1306;
+    border: 1px solid rgba(255, 244, 212, 0.8);
+    border-radius: 999px;
+    padding: 13px 38px;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    font-family: var(--serif);
+    cursor: pointer;
+    box-shadow: 0 0 28px rgba(255, 179, 71, 0.45), 0 8px 20px rgba(0, 0, 0, 0.45);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+  }
+
+  .cta-btn:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 0 38px rgba(255, 179, 71, 0.72), 0 10px 24px rgba(0, 0, 0, 0.5);
+    filter: brightness(1.06);
+  }
+
+  .cta-btn:active {
+    transform: scale(0.98);
+  }
+
+  .ghost-btn {
+    background: rgba(12, 17, 34, 0.65);
+    color: var(--text-muted);
+    border: 1px solid rgba(242, 207, 126, 0.25);
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-size: 13px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: all 0.16s ease;
+  }
+
+  .ghost-btn:hover {
+    color: var(--text-main);
+    border-color: rgba(242, 207, 126, 0.55);
+  }
+
+  /* Dialogue Box */
+  #dialogueBox {
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%);
+    width: min(760px, 92vw);
+    z-index: 35;
+    background: linear-gradient(180deg, rgba(16, 20, 38, 0.94), rgba(9, 12, 24, 0.96));
+    border: 1px solid rgba(242, 207, 126, 0.5);
+    border-radius: 18px;
+    padding: 18px 22px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65), 0 0 28px rgba(255, 179, 71, 0.14);
+    backdrop-filter: blur(12px);
+    display: none;
+    gap: 16px;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  #dialogueBox.show {
+    display: flex;
+    animation: slideUp 0.35s ease;
+  }
+
+  .dialogue-portrait {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 207, 126, 0.45), rgba(20, 26, 48, 0.95));
+    border: 1px solid rgba(242, 207, 126, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 18px rgba(255, 179, 71, 0.25);
+  }
+
+  .dialogue-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .dialogue-speaker {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--amber);
+    margin-bottom: 6px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(255, 179, 71, 0.14);
+    border: 1px solid rgba(255, 179, 71, 0.28);
+  }
+
+  .dialogue-text {
+    font-family: var(--serif);
+    font-size: 16.5px;
+    line-height: 1.7;
+    color: #fff6e0;
+    min-height: 52px;
+  }
+
+  .dialogue-hint {
+    text-align: right;
+    font-size: 12px;
+    color: var(--gold);
+    opacity: 0.8;
+    margin-top: 4px;
+    animation: pulseSoft 1.6s infinite;
+  }
+
+  /* Hub Top Status Strip */
+  #hubStatus {
+    position: fixed;
+    top: 14px;
+    left: 16px;
+    z-index: 20;
+    display: none;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  #hubStatus.show {
+    display: flex;
+  }
+
+  .stat-chip {
+    background: rgba(12, 16, 32, 0.8);
+    border: 1px solid rgba(242, 207, 126, 0.32);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    backdrop-filter: blur(8px);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+
+  .stat-chip strong {
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  /* Hub Bottom Action Dock */
+  #hubDock {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 22;
+    display: none;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(12, 16, 32, 0.82);
+    border: 1px solid rgba(242, 207, 126, 0.36);
+    border-radius: 22px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 179, 71, 0.12);
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 96vw;
+  }
+
+  #hubDock.show {
+    display: flex;
+    animation: slideUp 0.35s ease;
+  }
+
+  .dock-btn {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(242, 207, 126, 0.25);
+    color: var(--text-main);
+    border-radius: 14px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-family: var(--sans);
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+
+  .dock-btn:hover {
+    background: rgba(242, 207, 126, 0.16);
+    border-color: var(--amber);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(255, 179, 71, 0.22);
+  }
+
+  .dock-btn.primary {
+    background: linear-gradient(135deg, rgba(91, 226, 255, 0.28), rgba(255, 179, 71, 0.28));
+    border-color: rgba(91, 226, 255, 0.65);
+    color: #fff6de;
+  }
+
+  .dock-btn.primary:hover {
+    box-shadow: 0 0 22px rgba(91, 226, 255, 0.4);
+  }
+
+  /* Stargaze Overlay UI */
+  #stargazeUI {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: none;
+    pointer-events: none;
+  }
+
+  #stargazeUI.show {
+    display: block;
+  }
+
+  #stargazeTopBar {
+    position: fixed;
+    top: 14px;
+    left: 16px;
+    right: 170px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    pointer-events: auto;
+  }
+
+  #stargazeBottomBar {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    width: min(780px, 94vw);
+    background: rgba(10, 14, 28, 0.84);
+    border: 1px solid rgba(242, 207, 126, 0.35);
+    border-radius: 18px;
+    padding: 12px 18px;
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: auto;
+  }
+
+  .slider-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 220px;
+    font-size: 13px;
+  }
+
+  .slider-group label {
+    color: var(--gold);
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  input[type="range"].star-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  #wavelengthSlider {
+    background: linear-gradient(90deg, #ff4f5e 0%, #ff9d3b 28%, #f2cf7e 50%, #5be2ff 76%, #a970ff 100%);
+  }
+
+  #tiltSlider {
+    background: linear-gradient(90deg, #27335c 0%, #5be2ff 50%, #f2cf7e 100%);
+  }
+
+  input[type="range"].star-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff8e6;
+    border: 2px solid var(--amber);
+    box-shadow: 0 0 12px rgba(255, 224, 150, 0.85);
+    cursor: pointer;
+  }
+
+  #poemCard {
+    position: fixed;
+    top: 66px;
+    right: 16px;
+    width: min(300px, 86vw);
+    background: rgba(14, 18, 34, 0.88);
+    border: 1px solid rgba(242, 207, 126, 0.42);
+    border-radius: 16px;
+    padding: 14px 16px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    pointer-events: auto;
+    display: none;
+  }
+
+  #poemCard.show {
+    display: block;
+    animation: fadeIn 0.25s ease;
+  }
+
+  #poemCard h4 {
+    margin: 0 0 6px 0;
+    color: var(--gold);
+    font-family: var(--serif);
+    font-size: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  #poemCard p {
+    margin: 0 0 8px 0;
+    font-family: var(--serif);
+    font-size: 13.5px;
+    line-height: 1.68;
+    color: #f4ead2;
+  }
+
+  #resonancePill {
+    position: fixed;
+    top: 68px;
+    left: 16px;
+    background: rgba(12, 16, 32, 0.82);
+    border: 1px solid rgba(242, 207, 126, 0.35);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+  }
+
+  /* Dive HUD */
+  #diveUI {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: none;
+    pointer-events: none;
+  }
+
+  #diveUI.show {
+    display: block;
+  }
+
+  #diveTopHUD {
+    position: fixed;
+    top: 14px;
+    left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 68vw;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(10, 14, 28, 0.78);
+    border: 1px solid rgba(242, 207, 126, 0.28);
+    border-radius: 999px;
+    padding: 4px 12px 4px 8px;
+    backdrop-filter: blur(6px);
+  }
+
+  .bar-label {
+    font-size: 12px;
+    color: var(--gold);
+    min-width: 48px;
+    font-weight: 600;
+  }
+
+  .bar-track {
+    width: 140px;
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.12s linear;
+  }
+
+  .bar-val {
+    font-size: 12px;
+    color: var(--text-main);
+    min-width: 44px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #diveKeyBadges {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    max-width: 66vw;
+    pointer-events: auto;
+  }
+
+  .key-badge {
+    background: rgba(10, 14, 28, 0.76);
+    border: 1px solid rgba(242, 207, 126, 0.28);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+    backdrop-filter: blur(6px);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+
+  .key-badge kbd {
+    background: rgba(242, 207, 126, 0.18);
+    color: var(--gold);
+    border: 1px solid rgba(242, 207, 126, 0.4);
+    border-radius: 5px;
+    padding: 1px 5px;
+    font-size: 11px;
+    font-family: var(--sans);
+    font-weight: 700;
+  }
+
+  #runeCheat {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    background: rgba(10, 14, 28, 0.78);
+    border: 1px solid rgba(242, 207, 126, 0.28);
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    backdrop-filter: blur(8px);
+    line-height: 1.55;
+    pointer-events: auto;
+  }
+
+  #runeCheat strong {
+    color: var(--gold);
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(4, 7, 16, 0.72);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  .modal-backdrop.show {
+    display: flex;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .modal-card {
+    width: min(720px, 95vw);
+    max-height: 86vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, rgba(18, 24, 44, 0.97), rgba(10, 14, 28, 0.98));
+    border: 1px solid rgba(242, 207, 126, 0.45);
+    border-radius: 22px;
+    padding: 22px 24px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 32px rgba(255, 179, 71, 0.14);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(242, 207, 126, 0.2);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+
+  .modal-header h3 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 21px;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+  }
+
+  .close-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(242, 207, 126, 0.3);
+    color: var(--text-main);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .close-btn:hover {
+    background: rgba(255, 179, 71, 0.22);
+    border-color: var(--amber);
+  }
+
+  /* Corkboard Quest Notes */
+  .quest-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+  }
+
+  .quest-note {
+    background: linear-gradient(155deg, rgba(44, 34, 24, 0.92), rgba(28, 22, 18, 0.95));
+    border: 1px solid rgba(242, 207, 126, 0.38);
+    border-radius: 14px;
+    padding: 14px 16px;
+    position: relative;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  .quest-note.solved {
+    border-color: rgba(91, 226, 255, 0.55);
+    background: linear-gradient(155deg, rgba(22, 36, 48, 0.92), rgba(14, 22, 34, 0.95));
+  }
+
+  .quest-stamp {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(242, 207, 126, 0.45);
+    color: var(--amber);
+  }
+
+  .quest-note.solved .quest-stamp {
+    color: var(--cyan);
+    border-color: rgba(91, 226, 255, 0.65);
+    background: rgba(91, 226, 255, 0.12);
+  }
+
+  .quest-note h4 {
+    margin: 0 0 6px 0;
+    font-family: var(--serif);
+    color: #fff2cc;
+    font-size: 16px;
+  }
+
+  .quest-poem {
+    font-family: var(--serif);
+    font-size: 13.5px;
+    line-height: 1.66;
+    color: #e9dcc0;
+    margin: 8px 0;
+  }
+
+  .quest-meta {
+    font-size: 12px;
+    color: var(--gold);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .hint-box {
+    margin-top: 8px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: rgba(255, 179, 71, 0.12);
+    border: 1px dashed rgba(255, 179, 71, 0.45);
+    font-size: 12px;
+    color: #ffe3a8;
+  }
+
+  /* Tavern & Upgrade Cards */
+  .section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+    margin: 14px 0 8px 0;
+  }
+
+  .list-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(242, 207, 126, 0.2);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+
+  .list-row .info h5 {
+    margin: 0 0 3px 0;
+    font-size: 14.5px;
+    color: #fff4d8;
+  }
+
+  .list-row .info p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .action-btn {
+    background: linear-gradient(135deg, rgba(255, 179, 71, 0.3), rgba(255, 126, 54, 0.22));
+    border: 1px solid rgba(242, 207, 126, 0.55);
+    color: #fff3d2;
+    border-radius: 10px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .action-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, rgba(255, 179, 71, 0.5), rgba(255, 126, 54, 0.38));
+    transform: translateY(-1px);
+  }
+
+  .action-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .action-btn.danger {
+    background: rgba(255, 79, 94, 0.18);
+    border-color: rgba(255, 79, 94, 0.6);
+    color: #ffc8ce;
+  }
+
+  /* JSON Save Inspector */
+  pre.json-view {
+    background: #070b17;
+    border: 1px solid rgba(91, 226, 255, 0.28);
+    border-radius: 12px;
+    padding: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #b7f2ff;
+    overflow-x: auto;
+    max-height: 300px;
+    user-select: text;
+    margin: 0;
+  }
+
+  /* Toast */
+  #toastContainer {
+    position: fixed;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .toast {
+    background: rgba(14, 19, 36, 0.94);
+    border: 1px solid rgba(242, 207, 126, 0.6);
+    color: #fff3d2;
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 13.5px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 179, 71, 0.25);
+    animation: toastIn 0.25s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @keyframes pulseSoft { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(-8px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+  @media (max-width: 720px) {
+    #stargazeTopBar { right: 16px; top: 54px; }
+    #resonancePill { top: auto; bottom: 112px; }
+    #runeCheat { display: none; }
+    .bar-track { width: 92px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<!-- Always accessible top-right controls -->
+<div id="topRightControls">
+  <button id="btnMute" class="pill-btn" title="音效開關">🔊 音效</button>
+  <button id="btnSaveModal" class="pill-btn" title="檢視存檔 JSON">💾 存檔</button>
+</div>
+
+<div id="toastContainer"></div>
+
+<!-- Title Overlay -->
+<div id="titleOverlay" class="interactive">
+  <div class="title-badge">STARLIGHT STATION</div>
+  <h1 class="title-main">星光驛站</h1>
+  <div class="title-sub">大失錨紀元・網頁試玩版</div>
+  <div class="title-actions">
+    <button id="btnTitleStart" class="cta-btn">啟程</button>
+    <button id="btnTitleReset" class="ghost-btn" style="display:none;">新遊戲 / 重設</button>
+  </div>
+</div>
+
+<!-- Intro Typewriter Dialogue -->
+<div id="dialogueBox" class="interactive">
+  <div class="dialogue-portrait">
+    <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+      <circle cx="21" cy="15" r="7.5" fill="#f2cf7e" fill-opacity="0.9"/>
+      <path d="M9 36C9 27.5 14 23 21 23C28 23 33 27.5 33 36" fill="#ffb347" fill-opacity="0.72"/>
+      <path d="M12 13C14.5 7 27.5 7 30 13" stroke="#fff4d4" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="18" cy="15" r="1.4" fill="#1c1306"/>
+      <circle cx="24" cy="15" r="1.4" fill="#1c1306"/>
+    </svg>
+  </div>
+  <div class="dialogue-content">
+    <div id="dialogueSpeaker" class="dialogue-speaker">老航員・阿伯特</div>
+    <div id="dialogueText" class="dialogue-text"></div>
+    <div class="dialogue-hint">點擊或按 Space 繼續 ▸</div>
+  </div>
+</div>
+
+<!-- Hub Status & Action Dock -->
+<div id="hubStatus">
+  <div class="stat-chip">第 <strong id="hudDay">1</strong> 夜</div>
+  <div class="stat-chip">✦ 星幣 <strong id="hudCoins">0</strong></div>
+  <div class="stat-chip">✧ 星座 <strong id="hudConstCount">0/4</strong></div>
+  <div class="stat-chip">碎屑 <strong id="hudShards">0</strong>・碎冰 <strong id="hudIce">0</strong>・星核 <strong id="hudAmber">0</strong></div>
+</div>
+
+<div id="hubDock">
+  <button id="btnOpenQuests" class="dock-btn">📜 佈告欄</button>
+  <button id="btnOpenStargaze" class="dock-btn">🔭 仰望星空</button>
+  <button id="btnOpenTavern" class="dock-btn">🏮 驛站吧台</button>
+  <button id="btnOpenLoadout" class="dock-btn">✦ 星盤插槽</button>
+  <button id="btnOpenLaunch" class="dock-btn primary">〰 化波出航</button>
+</div>
+
+<!-- Stargaze Mode UI -->
+<div id="stargazeUI">
+  <div id="stargazeTopBar">
+    <button id="btnSGBack" class="pill-btn">← 返回驛站</button>
+    <button class="pill-btn sg-vp" data-vp="harbor">驛站港灣</button>
+    <button class="pill-btn sg-vp" data-vp="redring">赤鐵之環</button>
+    <button class="pill-btn sg-vp" data-vp="amberfog">琥珀濃霧</button>
+    <button class="pill-btn sg-vp" data-vp="icecliff">冰月斷崖</button>
+    <button id="btnTogglePoem" class="pill-btn">📜 顯示詩歌</button>
+    <button id="btnSGWarpDive" class="pill-btn cyan" style="display:none;">〰 化波躍遷至此星域</button>
+  </div>
+  <div id="resonancePill">拖曳或 WASD 轉動星空・滾輪調頻 λ</div>
+  <div id="poemCard">
+    <h4><span id="poemTitle">《引路之矢》</span><span id="poemStatus" style="font-size:11px;">未解開</span></h4>
+    <p id="poemBody"></p>
+    <div id="poemHint" class="hint-box" style="display:none;"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;" id="poemSwitchers"></div>
+  </div>
+  <div id="stargazeBottomBar">
+    <div class="slider-group">
+      <label for="wavelengthSlider">波長 λ <span id="wlLabel">560nm</span></label>
+      <input id="wavelengthSlider" class="star-slider" type="range" min="0" max="100" value="50" />
+    </div>
+    <div class="slider-group" id="tiltControlGroup" style="display:none;">
+      <label for="tiltSlider">地軸傾角 <span id="tiltLabel">0°</span></label>
+      <input id="tiltSlider" class="star-slider" type="range" min="-45" max="45" value="0" />
+    </div>
+  </div>
+</div>
+
+<!-- Dive / Combat 2.5D UI -->
+<div id="diveUI">
+  <div id="diveTopHUD">
+    <div class="bar-row">
+      <span class="bar-label">相干性</span>
+      <div class="bar-track"><div id="barCoherence" class="bar-fill" style="width:100%;background:linear-gradient(90deg,#ff7e36,#f2cf7e);"></div></div>
+      <span id="valCoherence" class="bar-val">100</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">星輝值</span>
+      <div class="bar-track"><div id="barMana" class="bar-fill" style="width:100%;background:linear-gradient(90deg,#5be2ff,#a970ff);"></div></div>
+      <span id="valMana" class="bar-val">100</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div class="stat-chip" id="diveSectorChip">碎星淺帶</div>
+      <div class="stat-chip" id="diveModeChip">粒子態</div>
+      <div class="stat-chip">貨艙 <strong id="diveCargo">0/8</strong></div>
+    </div>
+  </div>
+
+  <div id="diveKeyBadges">
+    <div class="key-badge"><kbd>A/D</kbd> 移動</div>
+    <div class="key-badge"><kbd>W/Space</kbd> 躍升</div>
+    <div class="key-badge" id="btnTouchMode"><kbd>E/Shift</kbd> 粒子⇄波</div>
+    <div class="key-badge"><kbd>左鍵</kbd> 光子彈</div>
+    <div class="key-badge" id="btnTouchSpell"><kbd>按住右鍵/Q</kbd> 星盤結印</div>
+    <div class="key-badge" id="btnTouchDrop"><kbd>G</kbd> 丟棄星核</div>
+    <div class="key-badge" id="btnDiveAbort"><kbd>返航</kbd> 回驛站</div>
+  </div>
+
+  <div id="runeCheat">
+    <strong>2D 一筆畫星盤（6 點環）</strong><br>
+    直線 2 點：引路之矢（穿透破甲）<br>
+    三角 3 點：三角星盾（彈反回相干）<br>
+    鉤狀 3 點：星鏈鉤鎖（拉核／捕獸）<br>
+    弧尾 4+ 點：琥珀鯨歌（清場巨鯨）
+  </div>
+</div>
+
+<!-- Quest Board Modal -->
+<div id="modalQuests" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>軟木塞佈告欄・詩歌尋星</h3>
+      <button class="close-btn" data-close="modalQuests">✕</button>
+    </div>
+    <div id="questGrid" class="quest-grid"></div>
+  </div>
+</div>
+
+<!-- Tavern & Upgrades Modal -->
+<div id="modalTavern" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>星光吧台・交易與升級</h3>
+      <button class="close-btn" data-close="modalTavern">✕</button>
+    </div>
+    <div id="tavernBody"></div>
+  </div>
+</div>
+
+<!-- Loadout Modal -->
+<div id="modalLoadout" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>古星盤插槽・星座加成</h3>
+      <button class="close-btn" data-close="modalLoadout">✕</button>
+    </div>
+    <div id="loadoutBody"></div>
+  </div>
+</div>
+
+<!-- Launch Sector Modal -->
+<div id="modalLaunch" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>化波出航・選擇潛航星域</h3>
+      <button class="close-btn" data-close="modalLaunch">✕</button>
+    </div>
+    <div id="launchBody"></div>
+  </div>
+</div>
+
+<!-- Save JSON Inspector Modal -->
+<div id="modalSave" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>存檔檢視器（localStorage JSON）</h3>
+      <button class="close-btn" data-close="modalSave">✕</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 10px 0;">
+      鍵名：<code>starlight_station_save_v1</code>（等同 Unity 的 <code>save.json</code> 結構，會自動保存於瀏覽器。）
+    </p>
+    <pre id="saveJsonPreview" class="json-view"></pre>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px;flex-wrap:wrap;">
+      <button id="btnCopyJson" class="pill-btn">📋 複製 JSON</button>
+      <button id="btnResetSaveSafe" class="action-btn danger">重設存檔（需點兩次）</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settlement Modal -->
+<div id="modalSettlement" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="settleTitle">潛航返航結算</h3>
+      <button class="close-btn" data-close="modalSettlement">✕</button>
+    </div>
+    <div id="settleBody"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. DATA & CONSTANTS
+     ========================================================= */
+  const SAVE_KEY = 'starlight_station_save_v1';
+
+  const DEFAULT_SAVE = {
+    starCoins: 0,
+    day: 1,
+    seenIntro: false,
+    unlockedConstellations: [],
+    equippedConstellations: [],
+    inventory: { shards: 0, ice: 0, amber: 0 },
+    upgrades: { coherenceLv: 0, cargoLv: 0, tunerLv: 0, slotLv: 0 },
+    hintsBought: [],
+    runsCompleted: 0,
+    bestRunCoins: 0,
+    collapses: 0
+  };
+
+  const VIEWPOINTS = {
+    harbor: {
+      id: 'harbor',
+      name: '驛站港灣',
+      pos: { x: 0, y: 0, z: 0 },
+      fog: 0.0,
+      fogColor: 'rgba(18,26,53,0)',
+      defaultYaw: 0,
+      defaultPitch: 0.12,
+      defaultWl: 0.50,
+      sectorId: 'shallow'
+    },
+    redring: {
+      id: 'redring',
+      name: '赤鐵之環',
+      pos: { x: 185, y: 18, z: 120 },
+      fog: 0.12,
+      fogColor: 'rgba(120,38,48,0.18)',
+      defaultYaw: 0.25,
+      defaultPitch: 0.1,
+      defaultWl: 0.50,
+      sectorId: 'redring'
+    },
+    amberfog: {
+      id: 'amberfog',
+      name: '琥珀濃霧',
+      pos: { x: -165, y: 40, z: 145 },
+      fog: 0.65,
+      fogColor: 'rgba(165,102,38,0.28)',
+      defaultYaw: -0.2,
+      defaultPitch: 0.18,
+      defaultWl: 0.55,
+      sectorId: 'amber'
+    },
+    icecliff: {
+      id: 'icecliff',
+      name: '冰月斷崖',
+      pos: { x: 35, y: -95, z: -175 },
+      fog: 0.18,
+      fogColor: 'rgba(72,115,175,0.2)',
+      defaultYaw: 0,
+      defaultPitch: 0.22,
+      defaultWl: 0.50,
+      sectorId: 'amber'
+    }
+  };
+
+  const CONSTELLATIONS = [
+    {
+      id: 'arrow',
+      name: '引路之矢',
+      vp: 'redring',
+      targetYaw: 0.0,
+      targetPitch: 0.15,
+      targetWl: 0.50,
+      wlTol: 0.26,
+      targetTilt: 0,
+      tiltTol: 45,
+      angleTol: 0.58,
+      poem: '「三盞孤燈在港灣散作碎沙，莫回頭；惟有繞過赤鐵之環、背對雙日，散星方會並作指路之矢。」',
+      hint: '切到「赤鐵之環」，保持琥珀波段（約 560nm），面向正前方（背對雙紅日）即可看見箭頭亮起。',
+      buffName: '箭影貫穿',
+      buffDesc: '「引路之矢」魔法傷害 +35% 並強化穿透。',
+      color: '#f2cf7e',
+      sectorId: 'redring',
+      // Galactic positions arranged so from redring (185,18,120) looking toward +Z they form a crisp arrow
+      stars: [
+        { id: 'ar0', x: 185, y: 18 + 20, z: 120 + 260, mag: 3.4, tint: '#ffe8a8' },
+        { id: 'ar1', x: 185 + 24, y: 18 + 38, z: 120 + 258, mag: 3.2, tint: '#ffd27a' },
+        { id: 'ar2', x: 185 + 52, y: 18 + 56, z: 120 + 262, mag: 3.8, tint: '#fff6d6' }
+      ],
+      edges: [[0, 1], [1, 2]]
+    },
+    {
+      id: 'whale',
+      name: '琥珀白鯨',
+      vp: 'amberfog',
+      targetYaw: 0.0,
+      targetPitch: 0.18,
+      targetWl: 0.55,
+      wlTol: 0.28,
+      targetTilt: 0,
+      tiltTol: 45,
+      angleTol: 0.62,
+      poem: '「莫在晴空尋白鯨，眾星太喧囂；潛入琥珀濃霧之腹，待微塵遮去凡眼，巨尾自會浮現。」',
+      hint: '切到「琥珀濃霧」，濃霧會自動遮蔽雜星，讓中央偏上的 4 顆巨鯨主星浮現。',
+      buffName: '鯨歌緩流',
+      buffDesc: '潛航相干性消耗 -30%，並解鎖「琥珀鯨歌」巨鯨清場法術！',
+      color: '#ffb347',
+      sectorId: 'amber',
+      stars: [
+        { id: 'wh0', x: -165 - 66, y: 40 + 48, z: 145 + 255, mag: 3.7, tint: '#ffe3a8', nebulaOnly: true },
+        { id: 'wh1', x: -165 - 22, y: 40 + 62, z: 145 + 258, mag: 3.9, tint: '#fff0c8', nebulaOnly: true },
+        { id: 'wh2', x: -165 + 26, y: 40 + 42, z: 145 + 252, mag: 3.6, tint: '#ffc970', nebulaOnly: true },
+        { id: 'wh3', x: -165 + 68, y: 40 + 70, z: 145 + 256, mag: 3.5, tint: '#ffe8b8', nebulaOnly: true }
+      ],
+      edges: [[0, 1], [1, 2], [2, 3]]
+    },
+    {
+      id: 'wyrm',
+      name: '長波赤龍',
+      vp: 'redring',
+      targetYaw: -0.35,
+      targetPitch: 0.24,
+      targetWl: 0.14,
+      wlTol: 0.22,
+      targetTilt: 0,
+      tiltTol: 45,
+      angleTol: 0.65,
+      poem: '「凡眼見白雪，長波長眠着赤龍；切莫點火，且把自身沉入深紅之律。」',
+      hint: '在「赤鐵之環」把波長 λ 調到最左邊的深紅區（約 680nm），向左上方看去。',
+      buffName: '赤移豐收',
+      buffDesc: '每次擊碎礦晶額外獲得 +1 星晶碎屑。',
+      color: '#ff4f5e',
+      sectorId: 'redring',
+      stars: [
+        { id: 'wy0', x: 185 - 125, y: 18 + 38, z: 120 + 225, mag: 3.6, tint: '#ff6e7b', targetWavelength: 0.14 },
+        { id: 'wy1', x: 185 - 92, y: 18 + 78, z: 120 + 235, mag: 3.9, tint: '#ff4f5e', targetWavelength: 0.14 },
+        { id: 'wy2', x: 185 - 64, y: 18 + 56, z: 120 + 245, mag: 3.6, tint: '#ff8a7a', targetWavelength: 0.14 },
+        { id: 'wy3', x: 185 - 40, y: 18 + 96, z: 120 + 248, mag: 3.8, tint: '#ff4f5e', targetWavelength: 0.14 }
+      ],
+      edges: [[0, 1], [1, 2], [2, 3]]
+    },
+    {
+      id: 'chalice',
+      name: '傾覆酒杯',
+      vp: 'icecliff',
+      targetYaw: 0.0,
+      targetPitch: 0.22,
+      targetWl: 0.85,
+      wlTol: 0.24,
+      targetTilt: 32,
+      tiltTol: 20,
+      angleTol: 0.65,
+      poem: '「白晝無人識醉仙，待藍月沉入冰谷、大地微傾，北崖上的斜杯才會傾出金光。」',
+      hint: '切到「冰月斷崖」，將波長 λ 調到紫光區（約 440nm），並把地軸傾角拉到 +30° 左右。',
+      buffName: '杯星餘韻',
+      buffDesc: '驛站售出星材與小費 +35%，坍縮爆裂時回復相干性。',
+      color: '#a970ff',
+      sectorId: 'amber',
+      stars: [
+        { id: 'ch0', x: 35 - 44, y: -95 + 78, z: -175 + 248, mag: 3.6, tint: '#d4aaff', targetWavelength: 0.85 },
+        { id: 'ch1', x: 35 - 12, y: -95 + 40, z: -175 + 252, mag: 3.8, tint: '#a970ff', targetWavelength: 0.85 },
+        { id: 'ch2', x: 35 + 24, y: -95 + 42, z: -175 + 250, mag: 3.8, tint: '#c89bff', targetWavelength: 0.85 },
+        { id: 3 === 3 ? 'ch3' : '', x: 35 + 48, y: -95 + 80, z: -175 + 245, mag: 3.6, tint: '#f2cf7e', targetWavelength: 0.85 }
+      ],
+      edges: [[0, 1], [1, 2], [2, 3]]
+    }
+  ];
+
+  const SECTORS = [
+    {
+      id: 'shallow',
+      name: '碎星淺帶',
+      desc: '驛站門外的入門星雲，星獸溫和、富含星晶碎屑與一座雙縫密室。',
+      bgTop: '#091128',
+      bgBot: '#182447',
+      accent: '#5be2ff',
+      drainMult: 0.85,
+      enemyCount: 5,
+      crystalCount: 9,
+      lootBonus: 1
+    },
+    {
+      id: 'redring',
+      name: '赤鐵磁暴圈',
+      desc: '赤紅星塵翻湧的區域，敵人更具攻擊性，盛產凍星碎冰與稀有星核。',
+      bgTop: '#1c0c19',
+      bgBot: '#3b1525',
+      accent: '#ff4f5e',
+      drainMult: 1.05,
+      enemyCount: 7,
+      crystalCount: 11,
+      lootBonus: 1.35
+    },
+    {
+      id: 'amber',
+      name: '琥珀深淵',
+      desc: '古老巨鯨游弋的濃霧深處，高風險高報酬，滿滿琥珀星核等著貪心的守燈人。',
+      bgTop: '#1b1109',
+      bgBot: '#3a2310',
+      accent: '#ffb347',
+      drainMult: 1.25,
+      enemyCount: 8,
+      crystalCount: 12,
+      lootBonus: 1.7
+    }
+  ];
+
+  const UPGRADES = [
+    { id: 'coherenceLv', name: '相干穩定器', desc: '提升潛航最大相干性上限 (+25/級)', baseCost: 60, step: 55, maxLv: 4 },
+    { id: 'cargoLv', name: '貨艙擴充', desc: '增加可攜帶戰利品上限 (+3/級)', baseCost: 50, step: 50, maxLv: 4 },
+    { id: 'tunerLv', name: '調頻望遠鏡', desc: '放大觀星共振提示與波長容錯度', baseCost: 70, step: 65, maxLv: 3 },
+    { id: 'slotLv', name: '星盤插槽', desc: '解鎖第 2 個與第 3 個星座加成插槽', baseCost: 90, step: 110, maxLv: 2 }
+  ];
+
+  const INTRO_LINES = [
+    { speaker: '老航員・阿伯特', text: '你終於醒了，新任守燈人……歡迎來到「星光驛站」。' },
+    { speaker: '老航員・阿伯特', text: '自從「大失錨」那夜後，恆星四處漂移，原本指引航路的星座全都散得面目全非。' },
+    { speaker: '老航員・阿伯特', text: '但你和其他人不同——你的斗篷裡凝聚著古星光子，能在【粒子】與【波】之間自由切換。' },
+    { speaker: '老航員・阿伯特', text: '先收下這 50 星幣吧。去看看佈告欄上的詩歌、仰望變形的星空，再化波出航替我們把燈一盞盞點亮！' }
+  ];
+
+  /* =========================================================
+     2. SAVE MANAGER (localStorage JSON)
+     ========================================================= */
+  let saveData = loadSave();
+
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return structuredClone(DEFAULT_SAVE);
+      const parsed = JSON.parse(raw);
+      return {
+        ...structuredClone(DEFAULT_SAVE),
+        ...parsed,
+        inventory: { ...DEFAULT_SAVE.inventory, ...(parsed.inventory || {}) },
+        upgrades: { ...DEFAULT_SAVE.upgrades, ...(parsed.upgrades || {}) },
+        unlockedConstellations: Array.isArray(parsed.unlockedConstellations) ? parsed.unlockedConstellations : [],
+        equippedConstellations: Array.isArray(parsed.equippedConstellations) ? parsed.equippedConstellations : [],
+        hintsBought: Array.isArray(parsed.hintsBought) ? parsed.hintsBought : []
+      };
+    } catch {
+      return structuredClone(DEFAULT_SAVE);
+    }
+  }
+
+  function persistSave() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+    } catch {}
+    refreshHUD();
+  }
+
+  function hasBuff(id) {
+    return saveData.equippedConstellations.includes(id);
+  }
+
+  function getMaxSlots() {
+    return 1 + Math.min(2, saveData.upgrades.slotLv || 0);
+  }
+
+  function getMaxCoherence() {
+    return 100 + (saveData.upgrades.coherenceLv || 0) * 25;
+  }
+
+  function getMaxCargo() {
+    return 8 + (saveData.upgrades.cargoLv || 0) * 3;
+  }
+
+  /* =========================================================
+     3. WEB AUDIO SYNTHESIZER (Adaptive 0->4 layers + SFX)
+     ========================================================= */
+  const audio = {
+    ctx: null,
+    master: null,
+    muted: false,
+    layersStarted: false,
+    layerGains: [],
+    unlocked: false,
+
+    init() {
+      if (this.unlocked) {
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        return;
+      }
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        this.ctx = new AudioCtx();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = this.muted ? 0 : 0.35;
+        this.master.connect(this.ctx.destination);
+        this.unlocked = true;
+        this.startAmbientLayers();
+        this.updateLayers(saveData.unlockedConstellations.length);
+      } catch {}
+    },
+
+    setMuted(m) {
+      this.muted = m;
+      if (this.master && this.ctx) {
+        this.master.gain.setTargetAtTime(m ? 0 : 0.35, this.ctx.currentTime, 0.08);
+      }
+    },
+
+    startAmbientLayers() {
+      if (this.layersStarted || !this.ctx) return;
+      this.layersStarted = true;
+      const now = this.ctx.currentTime;
+
+      // Layer 0: Gentle cosmic wind drone
+      const g0 = this.ctx.createGain(); g0.gain.value = 0.22; g0.connect(this.master);
+      const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * 2, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.35;
+      const noise = this.ctx.createBufferSource(); noise.buffer = buf; noise.loop = true;
+      const filt = this.ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 260;
+      noise.connect(filt); filt.connect(g0); noise.start(now);
+
+      // Layer 1: Warm Rhodes/pad chord (1+ constellations)
+      const g1 = this.ctx.createGain(); g1.gain.value = 0; g1.connect(this.master);
+      [220, 277.18, 329.63].forEach((freq) => {
+        const osc = this.ctx.createOscillator();
+        const og = this.ctx.createGain(); og.gain.value = 0.06;
+        osc.type = 'sine'; osc.frequency.value = freq;
+        osc.connect(og); og.connect(g1); osc.start(now);
+      });
+
+      // Layer 2: Shimmering harmonic arpeggio (2+ constellations)
+      const g2 = this.ctx.createGain(); g2.gain.value = 0; g2.connect(this.master);
+      const arpNotes = [440, 523.25, 659.25, 783.99, 659.25];
+      let arpIdx = 0;
+      setInterval(() => {
+        if (!this.ctx || this.muted || g2.gain.value < 0.01) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const og = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = arpNotes[arpIdx % arpNotes.length];
+        arpIdx++;
+        og.gain.setValueAtTime(0.0001, t);
+        og.gain.exponentialRampToValueAtTime(0.045, t + 0.05);
+        og.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+        osc.connect(og); og.connect(g2);
+        osc.start(t); osc.stop(t + 1.15);
+      }, 950);
+
+      // Layer 3: Celestial bass choir (3+ constellations)
+      const g3 = this.ctx.createGain(); g3.gain.value = 0; g3.connect(this.master);
+      [110, 164.81].forEach((freq) => {
+        const osc = this.ctx.createOscillator();
+        const og = this.ctx.createGain(); og.gain.value = 0.07;
+        osc.type = 'triangle'; osc.frequency.value = freq;
+        const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 340;
+        osc.connect(lp); lp.connect(og); og.connect(g3); osc.start(now);
+      });
+
+      this.layerGains = [g0, g1, g2, g3];
+    },
+
+    updateLayers(count) {
+      if (!this.ctx || !this.layerGains.length) return;
+      const now = this.ctx.currentTime;
+      this.layerGains[0].gain.setTargetAtTime(0.24, now, 0.6);
+      this.layerGains[1].gain.setTargetAtTime(count >= 1 ? 0.35 : 0, now, 0.8);
+      this.layerGains[2].gain.setTargetAtTime(count >= 2 ? 0.48 : 0, now, 0.8);
+      this.layerGains[3].gain.setTargetAtTime(count >= 3 ? 0.38 : 0, now, 0.8);
+    },
+
+    tone(freq, dur = 0.18, type = 'sine', vol = 0.16, slideTo = null) {
+      if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g); g.connect(this.master);
+      osc.start(t); osc.stop(t + dur + 0.03);
+    },
+
+    sfxTick() { this.tone(860 + Math.random() * 140, 0.03, 'triangle', 0.035); },
+    sfxButton() { this.tone(587.33, 0.11, 'triangle', 0.11, 783.99); },
+    sfxCoin() {
+      this.tone(987.77, 0.11, 'sine', 0.14);
+      setTimeout(() => this.tone(1318.5, 0.22, 'sine', 0.14), 60);
+    },
+    sfxStarNode(idx) {
+      const pent = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+      this.tone(pent[idx % pent.length], 0.32, 'sine', 0.18);
+    },
+    sfxConstellationUnlock() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => this.tone(f, 0.9, 'triangle', 0.16), i * 110);
+      });
+    },
+    sfxModeToggle(toWave) {
+      if (toWave) this.tone(420, 0.24, 'sine', 0.14, 920);
+      else this.tone(880, 0.18, 'triangle', 0.14, 320);
+    },
+    sfxArrow() { this.tone(720, 0.22, 'sawtooth', 0.1, 240); },
+    sfxShield() { this.tone(660, 0.26, 'sine', 0.16, 990); },
+    sfxHook() { this.tone(520, 0.18, 'triangle', 0.14, 310); },
+    sfxWhale() {
+      this.tone(130.81, 1.3, 'sine', 0.22, 164.81);
+      setTimeout(() => this.tone(196, 1.1, 'triangle', 0.12, 146.83), 120);
+      setTimeout(() => this.tone(261.63, 0.9, 'sine', 0.09, 329.63), 260);
+    },
+    sfxCollapse() {
+      this.tone(160, 0.26, 'triangle', 0.22, 58);
+      this.tone(1174.66, 0.18, 'sine', 0.13, 587.33);
+    },
+    sfxDoubleSlit() {
+      [392, 493.88, 587.33, 783.99].forEach((f, i) => {
+        setTimeout(() => this.tone(f, 0.65, 'sine', 0.14), i * 75);
+      });
+    },
+    sfxHit() { this.tone(200, 0.14, 'sawtooth', 0.1, 90); }
+  };
+
+  /* =========================================================
+     4. CANVAS & GLOBAL STATE
+     ========================================================= */
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  let W = window.innerWidth, H = window.innerHeight, DPR = 1;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let scene = 'TITLE'; // TITLE | INTRO | HUB | STARGAZE | DIVE | WARP
+  let time = 0;
+  let lastTs = 0;
+  let shakeMag = 0;
+  let hitstop = 0;
+
+  const mouse = { x: W / 2, y: H / 2, nx: 0, ny: 0, down: false, rightDown: false };
+  const keys = {};
+
+  function showToast(msg) {
+    const c = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    c.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.3s ease';
+      setTimeout(() => el.remove(), 320);
+    }, 2200);
+  }
+
+  /* =========================================================
+     5. BACKGROUND PIER STARS & HUB PLAYER
+     ========================================================= */
+  const hubStars = Array.from({ length: 160 }, () => ({
+    x: Math.random(),
+    y: Math.random() * 0.72,
+    r: 0.6 + Math.random() * 1.9,
+    a: 0.35 + Math.random() * 0.65,
+    tw: 1 + Math.random() * 3,
+    ph: Math.random() * Math.PI * 2,
+    layer: Math.random() * 0.6 + 0.4,
+    hue: Math.random() < 0.25 ? '#ffe3a8' : (Math.random() < 0.2 ? '#bceeff' : '#ffffff')
+  }));
+
+  const hubDust = Array.from({ length: 36 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    vx: (Math.random() - 0.5) * 0.008,
+    vy: -0.004 - Math.random() * 0.008,
+    r: 1 + Math.random() * 2.2,
+    a: 0.25 + Math.random() * 0.45
+  }));
+
+  const hubPlayer = { x: 0.46, targetX: 0.46, facing: 1 };
+
+  /* =========================================================
+     6. STARGAZE 3D GALACTIC PARALLAX ENGINE
+     ========================================================= */
+  const bgGalacticStars = Array.from({ length: 220 }, () => {
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    const rad = 160 + Math.random() * 480;
+    const tints = ['#ffffff', '#dceeff', '#ffe8be', '#ffd0d4', '#e3d0ff'];
+    return {
+      x: Math.sin(phi) * Math.cos(theta) * rad,
+      y: Math.cos(phi) * rad * 0.85,
+      z: Math.sin(phi) * Math.sin(theta) * rad,
+      mag: 0.8 + Math.random() * 1.7,
+      tint: tints[Math.floor(Math.random() * tints.length)],
+      dimInFog: Math.random() < 0.85,
+      tw: 1.2 + Math.random() * 2.5,
+      ph: Math.random() * Math.PI * 2
+    };
+  });
+
+  const sg = {
+    vpId: 'harbor',
+    viewerPos: { x: 0, y: 0, z: 0 },
+    targetPos: { x: 0, y: 0, z: 0 },
+    yaw: 0,
+    pitch: 0.14,
+    wl: 0.50,
+    tiltDeg: 0,
+    dragging: false,
+    dragStartX: 0,
+    dragStartY: 0,
+    dragMoved: false,
+    activeQuestId: 'arrow',
+    connectedIds: [],
+    lastScreenNodes: [],
+    solveFlash: 0,
+    lastUnlockedId: null
+  };
+
+  function setViewpoint(vpId) {
+    const vp = VIEWPOINTS[vpId] || VIEWPOINTS.harbor;
+    sg.vpId = vp.id;
+    sg.targetPos = { ...vp.pos };
+    sg.yaw = vp.defaultYaw;
+    sg.pitch = vp.defaultPitch;
+    sg.connectedIds = [];
+    document.querySelectorAll('.sg-vp').forEach(b => b.classList.toggle('active', b.dataset.vp === vp.id));
+    document.getElementById('tiltControlGroup').style.display = vp.id === 'icecliff' ? 'flex' : 'none';
+    if (vp.id !== 'icecliff') {
+      sg.tiltDeg = 0;
+      document.getElementById('tiltSlider').value = 0;
+      document.getElementById('tiltLabel').textContent = '0°';
+    }
+    audio.sfxButton();
+  }
+
+  function wlToNm(wl) {
+    return Math.round(720 - wl * 320); // 0 -> 720nm deep red, 1 -> 400nm violet
+  }
+
+  function projectStar(star, viewerPos, yaw, pitch, tiltRad) {
+    let dx = star.x - viewerPos.x;
+    let dy = star.y - viewerPos.y;
+    let dz = star.z - viewerPos.z;
+
+    // Rotate around Y (yaw)
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    let rx = dx * cy - dz * sy;
+    let rz = dx * sy + dz * cy;
+    let ry = dy;
+
+    // Rotate around X (pitch)
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    let ry2 = ry * cp - rz * sp;
+    let rz2 = ry * sp + rz * cp;
+
+    // Rotate around Z (planet axial tilt)
+    const ct = Math.cos(tiltRad), st = Math.sin(tiltRad);
+    let fx = rx * ct - ry2 * st;
+    let fy = rx * st + ry2 * ct;
+    let fz = rz2;
+
+    if (fz <= 20) return null;
+    const fov = Math.min(W, H) * 0.92;
+    const sx = W / 2 + (fx / fz) * fov;
+    const syScreen = H / 2 - (fy / fz) * fov;
+    const dist = Math.hypot(dx, dy, dz);
+    return { x: sx, y: syScreen, z: fz, dist };
+  }
+
+  function checkConstellationResonance(c) {
+    if (sg.vpId !== c.vp) return 0;
+    const tunerBonus = (saveData.upgrades.tunerLv || 0) * 0.06;
+    const wlDiff = Math.abs(sg.wl - c.targetWl);
+    const wlScore = Math.max(0, 1 - wlDiff / (c.wlTol + tunerBonus));
+    const tiltDiff = Math.abs(sg.tiltDeg - c.targetTilt);
+    const tiltScore = c.vp === 'icecliff' ? Math.max(0, 1 - tiltDiff / (c.tiltTol + 8)) : 1;
+    const yawDiff = Math.abs(sg.yaw - c.targetYaw);
+    const pitchDiff = Math.abs(sg.pitch - c.targetPitch);
+    const angScore = Math.max(0, 1 - Math.hypot(yawDiff, pitchDiff) / (c.angleTol + tunerBonus));
+    return Math.min(1, wlScore * tiltScore * angScore);
+  }
+
+  /* =========================================================
+     7. WARP TRANSITION TO DIVE
+     ========================================================= */
+  let warpState = { timer: 0, sectorId: 'shallow' };
+  function startWarpToDive(sectorId) {
+    audio.init();
+    audio.sfxModeToggle(true);
+    closeAllModals();
+    scene = 'WARP';
+    warpState = { timer: 1.15, sectorId };
+    setUIMode('WARP');
+  }
+
+  /* =========================================================
+     8. MODE 3: DIVE / 2.5D PHOTON COMBAT
+     ========================================================= */
+  const dive = {
+    sector: SECTORS[0],
+    worldW: 2560,
+    floorY: 0.78,
+    camX: 0,
+    player: {
+      x: 190, y: 300, vx: 0, vy: 0,
+      r: 18, mode: 'particle', // particle | wave
+      coherence: 100, maxCoherence: 100,
+      mana: 100, maxMana: 100,
+      grounded: false, facing: 1,
+      invuln: 0, shieldTimer: 0,
+      fireCd: 0, dashTrail: []
+    },
+    cargo: [], // array of {type: 'shards'|'ice'|'amber', weight: number}
+    bullets: [],
+    enemyBullets: [],
+    enemies: [],
+    crystals: [],
+    pickups: [],
+    floatTexts: [],
+    particles: [],
+    gate: { x: 1180, open: false, sensorTopHit: 0, sensorBotHit: 0, openedAt: 0 },
+    beacons: [{ x: 130, label: '起點信標' }, { x: 2380, label: '深淵信標' }],
+    whaleFx: null,
+    hooks: [],
+    arrows: [],
+    spell: {
+      active: false,
+      nodes: [], // indices 0..5
+      trail: [],
+      previewName: ''
+    },
+    runStats: { kills: 0, collapses: 0, crystalsMined: 0, gateSolved: false },
+    finished: false
+  };
+
+  function getHexNodes() {
+    const cx = W / 2, cy = H / 2;
+    const rad = Math.min(W, H) * 0.24;
+    const arr = [];
+    for (let i = 0; i < 6; i++) {
+      const a = -Math.PI / 2 + i * (Math.PI / 3);
+      arr.push({ idx: i, x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad });
+    }
+    return arr;
+  }
+
+  function initDive(sectorId) {
+    const sec = SECTORS.find(s => s.id === sectorId) || SECTORS[0];
+    dive.sector = sec;
+    dive.finished = false;
+    dive.camX = 0;
+    const maxC = getMaxCoherence();
+    dive.player = {
+      x: 180, y: H * dive.floorY - 40, vx: 0, vy: 0,
+      r: 18, mode: 'particle',
+      coherence: maxC, maxCoherence: maxC,
+      mana: 100, maxMana: 100,
+      grounded: false, facing: 1,
+      invuln: 0, shieldTimer: 0,
+      fireCd: 0, dashTrail: []
+    };
+    dive.cargo = [];
+    dive.bullets = [];
+    dive.enemyBullets = [];
+    dive.pickups = [];
+    dive.floatTexts = [];
+    dive.particles = [];
+    dive.hooks = [];
+    dive.arrows = [];
+    dive.whaleFx = null;
+    dive.spell = { active: false, nodes: [], trail: [], previewName: '' };
+    dive.runStats = { kills: 0, collapses: 0, crystalsMined: 0, gateSolved: false };
+
+    dive.gate = { x: 1180, open: false, sensorTopHit: 0, sensorBotHit: 0, openedAt: 0 };
+
+    // Crystals
+    dive.crystals = [];
+    for (let i = 0; i < sec.crystalCount; i++) {
+      const cx = 340 + (i / (sec.crystalCount - 1)) * 1950 + (Math.random() - 0.5) * 60;
+      const isDeep = cx > 1300;
+      const type = (isDeep && Math.random() < 0.42) ? 'amber' : (Math.random() < 0.48 ? 'ice' : 'shards');
+      dive.crystals.push({
+        x: cx,
+        y: H * dive.floorY - 22 - Math.random() * 140,
+        hp: type === 'amber' ? 40 : 24,
+        maxHp: type === 'amber' ? 40 : 24,
+        type,
+        r: type === 'amber' ? 22 : 16,
+        pulse: Math.random() * Math.PI * 2
+      });
+    }
+    // Guaranteed rich vault cache behind double-slit gate
+    dive.crystals.push({ x: 1320, y: H * dive.floorY - 40, hp: 30, maxHp: 30, type: 'amber', r: 24, pulse: 0 });
+    dive.crystals.push({ x: 1375, y: H * dive.floorY - 95, hp: 22, maxHp: 22, type: 'ice', r: 18, pulse: 1 });
+
+    // Enemies
+    dive.enemies = [];
+    for (let i = 0; i < sec.enemyCount; i++) {
+      const ex = 440 + (i / sec.enemyCount) * 1880 + (Math.random() - 0.5) * 100;
+      const turret = i % 3 === 1;
+      const hp = turret ? 65 : 48;
+      dive.enemies.push({
+        x: ex,
+        y: H * dive.floorY - 90 - Math.random() * 110,
+        homeX: ex,
+        vx: 0, vy: 0,
+        hp, maxHp: hp,
+        r: turret ? 24 : 21,
+        type: turret ? 'turret' : 'beast',
+        waveMark: 0,
+        shootCd: 1.5 + Math.random() * 1.5,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    document.getElementById('diveSectorChip').textContent = sec.name;
+    scene = 'DIVE';
+    setUIMode('DIVE');
+    showToast(`進入「${sec.name}」— E/Shift 切換波態，按住右鍵或 Q 結印`);
+  }
+
+  function getHeavyCount() {
+    return dive.cargo.filter(c => c.type === 'amber').length;
+  }
+
+  function addCargo(type) {
+    const maxC = getMaxCargo();
+    if (dive.cargo.length >= maxC) {
+      spawnFloat(dive.player.x, dive.player.y - 34, '貨艙已滿!', '#ff7e36');
+      return false;
+    }
+    dive.cargo.push({ type, weight: type === 'amber' ? 1 : 0 });
+    const label = type === 'amber' ? '+1 琥珀星核' : (type === 'ice' ? '+1 凍星碎冰' : '+1 星晶碎屑');
+    const col = type === 'amber' ? '#ffb347' : (type === 'ice' ? '#5be2ff' : '#f2cf7e');
+    spawnFloat(dive.player.x, dive.player.y - 30, label, col);
+    audio.sfxCoin();
+    return true;
+  }
+
+  function dropHeavyCore() {
+    const idx = dive.cargo.findIndex(c => c.type === 'amber');
+    if (idx === -1) {
+      showToast('身上沒有重型琥珀星核');
+      return;
+    }
+    dive.cargo.splice(idx, 1);
+    dive.pickups.push({
+      x: dive.player.x - dive.player.facing * 36,
+      y: dive.player.y,
+      vx: -dive.player.facing * 80,
+      vy: -80,
+      type: 'amber',
+      age: 0,
+      ignoreTime: 1.0
+    });
+    spawnFloat(dive.player.x, dive.player.y - 26, '丟棄星核，身輕如波', '#5be2ff');
+    audio.sfxModeToggle(true);
+  }
+
+  function spawnFloat(x, y, text, color = '#fff4d4', big = false) {
+    dive.floatTexts.push({ x, y, text, color, life: 1.0, vy: big ? -58 : -42, big });
+  }
+
+  function spawnBurst(x, y, color, count = 12) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 60 + Math.random() * 190;
+      dive.particles.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        r: 2 + Math.random() * 3.5,
+        color,
+        life: 0.45 + Math.random() * 0.4
+      });
+    }
+  }
+
+  function matchSpell(nodes) {
+    if (nodes.length < 2) return { id: 'fizzle', name: '星塵震波' };
+    if (nodes.length === 2) return { id: 'arrow', name: '引路之矢' };
+    if (nodes.length === 3) {
+      const [a, b, c] = nodes;
+      const d1 = Math.min((b - a + 6) % 6, (a - b + 6) % 6);
+      const d2 = Math.min((c - b + 6) % 6, (b - c + 6) % 6);
+      // Sharp adjacent hook (e.g. 0-1-2) vs wide triangle (spread nodes)
+      if (d1 === 1 && d2 === 1) return { id: 'hook', name: '星鏈鉤鎖' };
+      return { id: 'shield', name: '三角星盾' };
+    }
+    if (nodes.length >= 4) {
+      if (saveData.unlockedConstellations.includes('whale') || dive.player.mana >= 99) {
+        return { id: 'whale', name: '琥珀鯨歌' };
+      }
+      return { id: 'shield', name: '三角星盾' };
+    }
+    return { id: 'fizzle', name: '星塵震波' };
+  }
+
+  function castSpell(spellId) {
+    const p = dive.player;
+    const aimWorldX = mouse.x + dive.camX;
+    const aimWorldY = mouse.y;
+    const ang = Math.atan2(aimWorldY - p.y, aimWorldX - p.x);
+
+    if (spellId === 'arrow') {
+      const dmg = Math.round(52 * (hasBuff('arrow') ? 1.35 : 1));
+      dive.arrows.push({ x: p.x, y: p.y, vx: Math.cos(ang) * 900, vy: Math.sin(ang) * 900, ang, dmg, life: 1.1 });
+      p.mana = Math.max(0, p.mana - 18);
+      shakeMag = Math.max(shakeMag, 6);
+      spawnFloat(p.x, p.y - 36, '引路之矢!', '#f2cf7e', true);
+      audio.sfxArrow();
+    } else if (spellId === 'shield') {
+      p.shieldTimer = 3.2;
+      p.mana = Math.max(0, p.mana - 20);
+      spawnBurst(p.x, p.y, '#5be2ff', 14);
+      spawnFloat(p.x, p.y - 36, '三角星盾!', '#5be2ff', true);
+      audio.sfxShield();
+    } else if (spellId === 'hook') {
+      dive.hooks.push({ x: p.x, y: p.y, tx: p.x + Math.cos(ang) * 380, ty: p.y + Math.sin(ang) * 380, phase: 'out', t: 0 });
+      p.mana = Math.max(0, p.mana - 18);
+      spawnFloat(p.x, p.y - 36, '星鏈鉤鎖!', '#ffe3a8', true);
+      audio.sfxHook();
+    } else if (spellId === 'whale') {
+      dive.whaleFx = { x: dive.camX - 180, y: H * 0.44, speed: 680, life: 2.2 };
+      dive.enemyBullets = [];
+      dive.enemies.forEach(e => {
+        if (Math.abs(e.x - p.x) < 760) {
+          e.hp -= 85;
+          e.waveMark = 4.0;
+          spawnBurst(e.x, e.y, '#ffb347', 16);
+          spawnFloat(e.x, e.y - 26, '85', '#ffb347', true);
+        }
+      });
+      p.mana = Math.max(0, p.mana - 35);
+      shakeMag = 12;
+      hitstop = 0.08;
+      spawnFloat(p.x, p.y - 44, '琥珀鯨歌!', '#ffb347', true);
+      audio.sfxWhale();
+    } else {
+      // Forgiving fallback: Stardust Shockwave
+      spawnBurst(p.x, p.y, '#f2cf7e', 18);
+      dive.enemyBullets = dive.enemyBullets.filter(b => Math.hypot(b.x - p.x, b.y - p.y) > 130);
+      dive.enemies.forEach(e => {
+        const d = Math.hypot(e.x - p.x, e.y - p.y);
+        if (d < 150) {
+          e.hp -= 16;
+          e.x += ((e.x - p.x) / (d || 1)) * 75;
+        }
+      });
+      spawnFloat(p.x, p.y - 32, '星塵震波', '#e3d0ff');
+      audio.sfxModeToggle(false);
+    }
+  }
+
+  function finishDive(extracted) {
+    if (dive.finished) return;
+    dive.finished = true;
+    let gainedShards = 0, gainedIce = 0, gainedAmber = 0;
+
+    if (extracted) {
+      dive.cargo.forEach(item => {
+        if (item.type === 'shards') gainedShards++;
+        else if (item.type === 'ice') gainedIce++;
+        else if (item.type === 'amber') gainedAmber++;
+      });
+      saveData.runsCompleted = (saveData.runsCompleted || 0) + 1;
+      audio.sfxConstellationUnlock();
+    } else {
+      // Rescue return keeps 1 consolation shard
+      gainedShards = 1;
+      audio.sfxCollapse();
+    }
+
+    saveData.inventory.shards += gainedShards;
+    saveData.inventory.ice += gainedIce;
+    saveData.inventory.amber += gainedAmber;
+    saveData.day = (saveData.day || 1) + 1;
+    const estCoins = gainedShards * 15 + gainedIce * 28 + gainedAmber * 65;
+    if (estCoins > (saveData.bestRunCoins || 0)) saveData.bestRunCoins = estCoins;
+    persistSave();
+
+    document.getElementById('settleTitle').textContent = extracted ? '順利返航・戰利品入艙' : '相干性歸零・緊急回收';
+    document.getElementById('settleBody').innerHTML = `
+      <div style="text-align:center;padding:8px 0 16px;">
+        <p style="font-family:var(--serif);font-size:15px;color:#fff2cc;margin:0 0 14px;">
+          ${extracted ? '溫暖的燈塔光芒接住了你，所有星材都已安全帶回驛站。' : '你的光子在暗霧中散逸，幸好驛站燈塔將你拉了回來，只保留 1 份星晶碎屑。'}
+        </p>
+        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div class="stat-chip">星晶碎屑 <strong>+${gainedShards}</strong></div>
+          <div class="stat-chip">凍星碎冰 <strong>+${gainedIce}</strong></div>
+          <div class="stat-chip">琥珀星核 <strong>+${gainedAmber}</strong></div>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:18px;">
+          擊倒星獸：${dive.runStats.kills}｜坍縮爆裂：${dive.runStats.collapses}｜雙縫密室：${dive.runStats.gateSolved ? '已開啟' : '未開啟'}
+        </div>
+        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <button id="btnSettleHub" class="cta-btn" style="padding:10px 26px;font-size:15px;">回驛站吧台</button>
+          <button id="btnSettleAgain" class="dock-btn primary">再來一局</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('btnSettleHub').onclick = () => {
+      closeAllModals();
+      scene = 'HUB';
+      setUIMode('HUB');
+      openTavernModal();
+    };
+    document.getElementById('btnSettleAgain').onclick = () => {
+      closeAllModals();
+      startWarpToDive(dive.sector.id);
+    };
+    openModal('modalSettlement');
+  }
+
+  /* =========================================================
+     9. INTRO TYPEWRITER
+     ========================================================= */
+  let introIdx = 0;
+  let introTyping = false;
+  let introCharIdx = 0;
+  let introTimer = null;
+
+  function startIntro() {
+    scene = 'INTRO';
+    setUIMode('INTRO');
+    introIdx = 0;
+    document.getElementById('dialogueBox').classList.add('show');
+    playIntroLine();
+  }
+
+  function playIntroLine() {
+    const line = INTRO_LINES[introIdx];
+    document.getElementById('dialogueSpeaker').textContent = line.speaker;
+    const el = document.getElementById('dialogueText');
+    el.textContent = '';
+    introCharIdx = 0;
+    introTyping = true;
+    clearInterval(introTimer);
+    introTimer = setInterval(() => {
+      if (introCharIdx < line.text.length) {
+        el.textContent += line.text[introCharIdx];
+        if (introCharIdx % 2 === 0) audio.sfxTick();
+        introCharIdx++;
+      } else {
+        clearInterval(introTimer);
+        introTyping = false;
+      }
+    }, 34);
+  }
+
+  function advanceIntro() {
+    if (scene !== 'INTRO') return;
+    audio.init();
+    const line = INTRO_LINES[introIdx];
+    if (introTyping) {
+      clearInterval(introTimer);
+      document.getElementById('dialogueText').textContent = line.text;
+      introTyping = false;
+      return;
+    }
+    introIdx++;
+    if (introIdx >= INTRO_LINES.length) {
+      document.getElementById('dialogueBox').classList.remove('show');
+      saveData.seenIntro = true;
+      saveData.starCoins += 50;
+      persistSave();
+      audio.sfxCoin();
+      showToast('獲得起始資金 +50 星幣！');
+      scene = 'HUB';
+      setUIMode('HUB');
+    } else {
+      playIntroLine();
+    }
+  }
+
+  /* =========================================================
+     10. UI MODE & MODALS
+     ========================================================= */
+  function setUIMode(mode) {
+    document.getElementById('titleOverlay').classList.toggle('hidden', mode !== 'TITLE');
+    document.getElementById('hubStatus').classList.toggle('show', mode === 'HUB');
+    document.getElementById('hubDock').classList.toggle('show', mode === 'HUB');
+    document.getElementById('stargazeUI').classList.toggle('show', mode === 'STARGAZE');
+    document.getElementById('diveUI').classList.toggle('show', mode === 'DIVE');
+    if (mode !== 'INTRO') document.getElementById('dialogueBox').classList.remove('show');
+    refreshHUD();
+  }
+
+  function refreshHUD() {
+    document.getElementById('hudDay').textContent = saveData.day;
+    document.getElementById('hudCoins').textContent = saveData.starCoins;
+    document.getElementById('hudConstCount').textContent = `${saveData.unlockedConstellations.length}/${CONSTELLATIONS.length}`;
+    document.getElementById('hudShards').textContent = saveData.inventory.shards;
+    document.getElementById('hudIce').textContent = saveData.inventory.ice;
+    document.getElementById('hudAmber').textContent = saveData.inventory.amber;
+
+    const btnStart = document.getElementById('btnTitleStart');
+    const btnReset = document.getElementById('btnTitleReset');
+    if (saveData.seenIntro) {
+      btnStart.textContent = '繼續';
+      btnReset.style.display = 'inline-block';
+    } else {
+      btnStart.textContent = '啟程';
+      btnReset.style.display = 'none';
+    }
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('show');
+    audio.sfxButton();
+  }
+
+  function closeAllModals() {
+    document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('show'));
+  }
+
+  function openQuestsModal() {
+    const grid = document.getElementById('questGrid');
+    grid.innerHTML = '';
+    CONSTELLATIONS.forEach(c => {
+      const solved = saveData.unlockedConstellations.includes(c.id);
+      const hintBought = saveData.hintsBought.includes(c.id);
+      const vpName = VIEWPOINTS[c.vp].name;
+      const div = document.createElement('div');
+      div.className = `quest-note ${solved ? 'solved' : ''}`;
+      div.innerHTML = `
+        <div class="quest-stamp">${solved ? '已共振' : '未解開'}</div>
+        <h4>《${c.name}》</h4>
+        <div style="font-size:11.5px;color:var(--gold);opacity:0.9;">觀測線索：${vpName}｜能力：${c.buffName}</div>
+        <p class="quest-poem">${c.poem}</p>
+        ${hintBought || solved ? `<div class="hint-box">💡 ${c.hint}</div>` : ''}
+        <div class="quest-meta">
+          <span>${c.buffDesc}</span>
+          <button class="action-btn" data-sg="${c.id}">前往觀星</button>
+        </div>
+      `;
+      div.querySelector('[data-sg]').onclick = () => {
+        closeAllModals();
+        enterStargaze(c.id);
+      };
+      grid.appendChild(div);
+    });
+    openModal('modalQuests');
+  }
+
+  function openTavernModal() {
+    const mult = hasBuff('chalice') ? 1.35 : 1;
+    const inv = saveData.inventory;
+    const pShard = Math.round(15 * mult);
+    const pIce = Math.round(28 * mult);
+    const pAmber = Math.round(65 * mult);
+    const totalSell = inv.shards * pShard + inv.ice * pIce + inv.amber * pAmber;
+    const unsolved = CONSTELLATIONS.filter(c => !saveData.unlockedConstellations.includes(c.id) && !saveData.hintsBought.includes(c.id));
+
+    let html = `
+      <div class="section-title">出售今日星材（目前星幣：${saveData.starCoins}｜第 ${saveData.day} 夜）</div>
+      <div class="list-row">
+        <div class="info">
+          <h5>星晶碎屑 ×${inv.shards}　｜　凍星碎冰 ×${inv.ice}　｜　琥珀星核 ×${inv.amber}</h5>
+          <p>單價：${pShard} / ${pIce} / ${pAmber} 星幣 ${hasBuff('chalice') ? '（杯星餘韻 +35% 已生效）' : ''}</p>
+        </div>
+        <button id="btnSellAll" class="action-btn" ${totalSell <= 0 ? 'disabled' : ''}>全部出售 (+${totalSell})</button>
+      </div>
+
+      <div class="section-title">向老酒客打聽詩歌情報（40 星幣）</div>
+      <div class="list-row">
+        <div class="info">
+          <h5>${unsolved.length ? `打聽《${unsolved[0].name}》的明確位置` : '目前所有詩歌線索都已解開！'}</h5>
+          <p>${unsolved.length ? '買下後會直接寫在佈告欄與觀星詩歌卡中。' : '去仰望星空點亮它們，或繼續潛航收集星材。'}</p>
+        </div>
+        <button id="btnBuyHint" class="action-btn" ${(unsolved.length === 0 || saveData.starCoins < 40) ? 'disabled' : ''}>購買情報 (40)</button>
+      </div>
+
+      <div class="section-title">驛站與飛船升級</div>
+    `;
+
+    UPGRADES.forEach(u => {
+      const lv = saveData.upgrades[u.id] || 0;
+      const maxed = lv >= u.maxLv;
+      const cost = u.baseCost + lv * u.step;
+      html += `
+        <div class="list-row">
+          <div class="info">
+            <h5>${u.name} <span style="color:var(--gold);font-size:12px;">Lv.${lv}/${u.maxLv}</span></h5>
+            <p>${u.desc}</p>
+          </div>
+          <button class="action-btn" data-upg="${u.id}" data-cost="${cost}" ${(maxed || saveData.starCoins < cost) ? 'disabled' : ''}>
+            ${maxed ? '已滿級' : `升級 (${cost})`}
+          </button>
+        </div>
+      `;
+    });
+
+    document.getElementById('tavernBody').innerHTML = html;
+
+    const btnSell = document.getElementById('btnSellAll');
+    if (btnSell) {
+      btnSell.onclick = () => {
+        if (totalSell <= 0) return;
+        saveData.starCoins += totalSell;
+        saveData.inventory = { shards: 0, ice: 0, amber: 0 };
+        persistSave();
+        audio.sfxCoin();
+        showToast(`售出星材，入帳 +${totalSell} 星幣！`);
+        openTavernModal();
+      };
+    }
+
+    const btnHint = document.getElementById('btnBuyHint');
+    if (btnHint && unsolved.length > 0) {
+      btnHint.onclick = () => {
+        if (saveData.starCoins < 40) return;
+        saveData.starCoins -= 40;
+        saveData.hintsBought.push(unsolved[0].id);
+        persistSave();
+        audio.sfxCoin();
+        showToast(`已解鎖《${unsolved[0].name}》的明確提示！`);
+        openTavernModal();
+      };
+    }
+
+    document.querySelectorAll('[data-upg]').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.upg;
+        const cost = Number(btn.dataset.cost);
+        if (saveData.starCoins < cost) return;
+        saveData.starCoins -= cost;
+        saveData.upgrades[id] = (saveData.upgrades[id] || 0) + 1;
+        persistSave();
+        audio.sfxStarNode(saveData.upgrades[id] + 2);
+        showToast('升級完成！');
+        openTavernModal();
+      };
+    });
+
+    openModal('modalTavern');
+  }
+
+  function openLoadoutModal() {
+    const maxSlots = getMaxSlots();
+    let html = `<p style="font-size:13px;color:var(--text-muted);margin:0 0 12px;">
+      目前插槽：<strong style="color:var(--gold);">${saveData.equippedConstellations.length} / ${maxSlots}</strong>（可在驛站吧台升級「星盤插槽」擴充）
+    </p>`;
+
+    CONSTELLATIONS.forEach(c => {
+      const unlocked = saveData.unlockedConstellations.includes(c.id);
+      const eq = saveData.equippedConstellations.includes(c.id);
+      html += `
+        <div class="list-row">
+          <div class="info">
+            <h5 style="color:${unlocked ? c.color : 'var(--text-muted)'};">${unlocked ? '✦' : '✧'} ${c.name} — ${c.buffName}</h5>
+            <p>${unlocked ? c.buffDesc : '尚未在 3D 星空連線解鎖。'}</p>
+          </div>
+          <button class="action-btn ${eq ? 'active' : ''}" data-eq="${c.id}" ${!unlocked ? 'disabled' : ''}>
+            ${!unlocked ? '未解鎖' : (eq ? '已裝備（卸下）' : '裝備')}
+          </button>
+        </div>
+      `;
+    });
+
+    document.getElementById('loadoutBody').innerHTML = html;
+    document.querySelectorAll('[data-eq]').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.eq;
+        const idx = saveData.equippedConstellations.indexOf(id);
+        if (idx >= 0) {
+          saveData.equippedConstellations.splice(idx, 1);
+        } else {
+          if (saveData.equippedConstellations.length >= maxSlots) {
+            showToast(`插槽已滿（上限 ${maxSlots} 個）！`);
+            return;
+          }
+          saveData.equippedConstellations.push(id);
+        }
+        persistSave();
+        audio.sfxButton();
+        openLoadoutModal();
+      };
+    });
+    openModal('modalLoadout');
+  }
+
+  function openLaunchModal() {
+    let html = '';
+    SECTORS.forEach(s => {
+      html += `
+        <div class="list-row">
+          <div class="info">
+            <h5 style="color:${s.accent};">〰 ${s.name}</h5>
+            <p>${s.desc}</p>
+          </div>
+          <button class="action-btn" data-launch="${s.id}">化波躍遷</button>
+        </div>
+      `;
+    });
+    document.getElementById('launchBody').innerHTML = html;
+    document.querySelectorAll('[data-launch]').forEach(btn => {
+      btn.onclick = () => startWarpToDive(btn.dataset.launch);
+    });
+    openModal('modalLaunch');
+  }
+
+  let resetArmed = false;
+  function openSaveInspector() {
+    resetArmed = false;
+    document.getElementById('btnResetSaveSafe').textContent = '重設存檔（需點兩次）';
+    document.getElementById('saveJsonPreview').textContent = JSON.stringify(saveData, null, 2);
+    openModal('modalSave');
+  }
+
+  function enterStargaze(questId = null) {
+    scene = 'STARGAZE';
+    setUIMode('STARGAZE');
+    if (questId) sg.activeQuestId = questId;
+    const active = CONSTELLATIONS.find(c => c.id === sg.activeQuestId) || CONSTELLATIONS[0];
+    setViewpoint(active.vp);
+    sg.wl = VIEWPOINTS[active.vp].defaultWl;
+    document.getElementById('wavelengthSlider').value = Math.round(sg.wl * 100);
+    document.getElementById('wlLabel').textContent = `${wlToNm(sg.wl)}nm`;
+    updatePoemCard();
+  }
+
+  function updatePoemCard() {
+    const c = CONSTELLATIONS.find(x => x.id === sg.activeQuestId) || CONSTELLATIONS[0];
+    const solved = saveData.unlockedConstellations.includes(c.id);
+    const hintBought = saveData.hintsBought.includes(c.id);
+    document.getElementById('poemTitle').textContent = `《${c.name}》`;
+    document.getElementById('poemStatus').textContent = solved ? '已共振' : '未解開';
+    document.getElementById('poemStatus').style.color = solved ? '#5be2ff' : '#ffb347';
+    document.getElementById('poemBody').textContent = c.poem;
+    const hb = document.getElementById('poemHint');
+    if (hintBought || solved) {
+      hb.style.display = 'block';
+      hb.textContent = `💡 ${c.hint}`;
+    } else {
+      hb.style.display = 'none';
+    }
+    const sw = document.getElementById('poemSwitchers');
+    sw.innerHTML = '';
+    CONSTELLATIONS.forEach(item => {
+      const b = document.createElement('button');
+      b.className = `pill-btn ${item.id === c.id ? 'active' : ''}`;
+      b.style.padding = '3px 9px';
+      b.style.fontSize = '11px';
+      b.textContent = `${saveData.unlockedConstellations.includes(item.id) ? '✦' : '✧'} ${item.name}`;
+      b.onclick = () => {
+        sg.activeQuestId = item.id;
+        sg.connectedIds = [];
+        updatePoemCard();
+      };
+      sw.appendChild(b);
+    });
+  }
+
+  /* =========================================================
+     11. INPUT BINDINGS
+     ========================================================= */
+  document.getElementById('btnMute').onclick = () => {
+    audio.init();
+    audio.setMuted(!audio.muted);
+    document.getElementById('btnMute').textContent = audio.muted ? '🔇 靜音' : '🔊 音效';
+  };
+
+  document.getElementById('btnSaveModal').onclick = openSaveInspector;
+  document.getElementById('btnCopyJson').onclick = () => {
+    const text = JSON.stringify(saveData, null, 2);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('已複製 JSON 存檔')).catch(() => showToast('請手動選取複製'));
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('已複製 JSON 存檔');
+    }
+  };
+  document.getElementById('btnResetSaveSafe').onclick = () => {
+    if (!resetArmed) {
+      resetArmed = true;
+      document.getElementById('btnResetSaveSafe').textContent = '確定刪除所有進度？再點一次';
+      return;
+    }
+    localStorage.removeItem(SAVE_KEY);
+    saveData = structuredClone(DEFAULT_SAVE);
+    audio.updateLayers(0);
+    closeAllModals();
+    scene = 'TITLE';
+    setUIMode('TITLE');
+    showToast('存檔已重設！');
+  };
+
+  document.querySelectorAll('.close-btn').forEach(b => {
+    b.onclick = () => document.getElementById(b.dataset.close).classList.remove('show');
+  });
+
+  document.getElementById('btnTitleStart').onclick = () => {
+    audio.init();
+    audio.sfxButton();
+    if (saveData.seenIntro) {
+      scene = 'HUB';
+      setUIMode('HUB');
+    } else {
+      startIntro();
+    }
+  };
+
+  document.getElementById('btnTitleReset').onclick = () => {
+    openSaveInspector();
+  };
+
+  document.getElementById('dialogueBox').onclick = advanceIntro;
+  document.getElementById('btnOpenQuests').onclick = openQuestsModal;
+  document.getElementById('btnOpenStargaze').onclick = () => { audio.init(); enterStargaze(); };
+  document.getElementById('btnOpenTavern').onclick = openTavernModal;
+  document.getElementById('btnOpenLoadout').onclick = openLoadoutModal;
+  document.getElementById('btnOpenLaunch').onclick = openLaunchModal;
+
+  document.getElementById('btnSGBack').onclick = () => {
+    audio.sfxButton();
+    scene = 'HUB';
+    setUIMode('HUB');
+  };
+  document.querySelectorAll('.sg-vp').forEach(btn => {
+    btn.onclick = () => setViewpoint(btn.dataset.vp);
+  });
+  document.getElementById('btnTogglePoem').onclick = () => {
+    const pc = document.getElementById('poemCard');
+    pc.classList.toggle('show');
+    if (pc.classList.contains('show')) updatePoemCard();
+  };
+  document.getElementById('btnSGWarpDive').onclick = () => {
+    const vp = VIEWPOINTS[sg.vpId] || VIEWPOINTS.harbor;
+    startWarpToDive(vp.sectorId);
+  };
+
+  document.getElementById('wavelengthSlider').oninput = (e) => {
+    sg.wl = Number(e.target.value) / 100;
+    document.getElementById('wlLabel').textContent = `${wlToNm(sg.wl)}nm`;
+  };
+  document.getElementById('tiltSlider').oninput = (e) => {
+    sg.tiltDeg = Number(e.target.value);
+    document.getElementById('tiltLabel').textContent = `${sg.tiltDeg}°`;
+  };
+
+  document.getElementById('btnTouchMode').onclick = () => togglePhotonMode();
+  document.getElementById('btnTouchDrop').onclick = () => dropHeavyCore();
+  document.getElementById('btnDiveAbort').onclick = () => finishDive(true);
+
+  const btnSpell = document.getElementById('btnTouchSpell');
+  btnSpell.addEventListener('pointerdown', (e) => { e.preventDefault(); startSpellCast(); });
+  window.addEventListener('pointerup', () => {
+    if (dive.spell.active && !mouse.rightDown && !keys['KeyQ']) releaseSpellCast();
+  });
+
+  function togglePhotonMode() {
+    if (scene !== 'DIVE') return;
+    const p = dive.player;
+    p.mode = p.mode === 'particle' ? 'wave' : 'particle';
+    audio.sfxModeToggle(p.mode === 'wave');
+    spawnBurst(p.x, p.y, p.mode === 'wave' ? '#5be2ff' : '#f2cf7e', 10);
+    document.getElementById('diveModeChip').textContent = p.mode === 'wave' ? '〰 波態' : '✦ 粒子態';
+    document.getElementById('diveModeChip').style.color = p.mode === 'wave' ? '#5be2ff' : '#f2cf7e';
+  }
+
+  function startSpellCast() {
+    if (scene !== 'DIVE' || dive.spell.active) return;
+    dive.spell.active = true;
+    dive.spell.nodes = [];
+    dive.spell.trail = [];
+    dive.spell.previewName = '劃過 2~4 顆星點結印';
+  }
+
+  function releaseSpellCast() {
+    if (!dive.spell.active) return;
+    const matched = matchSpell(dive.spell.nodes);
+    dive.spell.active = false;
+    dive.spell.nodes = [];
+    dive.spell.trail = [];
+    castSpell(matched.id);
+  }
+
+  window.addEventListener('contextmenu', (e) => {
+    if (scene === 'DIVE' || scene === 'STARGAZE') e.preventDefault();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+      if (scene === 'DIVE' || scene === 'STARGAZE' || scene === 'INTRO') e.preventDefault();
+    }
+    keys[e.code] = true;
+    if (scene === 'INTRO' && (e.code === 'Space' || e.code === 'Enter')) {
+      advanceIntro();
+      return;
+    }
+    if (scene === 'DIVE') {
+      if (e.code === 'KeyE' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') togglePhotonMode();
+      if (e.code === 'KeyQ') startSpellCast();
+      if (e.code === 'KeyG') dropHeavyCore();
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    keys[e.code] = false;
+    if (scene === 'DIVE' && e.code === 'KeyQ') releaseSpellCast();
+  });
+
+  canvas.addEventListener('pointerdown', (e) => {
+    audio.init();
+    const rect = canvas.getBoundingClientRect();
+    mouse.x = e.clientX - rect.left;
+    mouse.y = e.clientY - rect.top;
+
+    if (e.button === 2) {
+      mouse.rightDown = true;
+      if (scene === 'DIVE') startSpellCast();
+      return;
+    }
+    mouse.down = true;
+
+    if (scene === 'HUB') {
+      hubPlayer.targetX = Math.max(0.08, Math.min(0.92, mouse.x / W));
+    } else if (scene === 'STARGAZE') {
+      sg.dragging = true;
+      sg.dragStartX = mouse.x;
+      sg.dragStartY = mouse.y;
+      sg.dragMoved = false;
+      tryClickStarNode(mouse.x, mouse.y);
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const nx = e.clientX - rect.left;
+    const ny = e.clientY - rect.top;
+    const dx = nx - mouse.x;
+    const dy = ny - mouse.y;
+    mouse.x = nx;
+    mouse.y = ny;
+    mouse.nx = (nx / W - 0.5) * 2;
+    mouse.ny = (ny / H - 0.5) * 2;
+
+    if (scene === 'STARGAZE' && sg.dragging) {
+      if (Math.hypot(nx - sg.dragStartX, ny - sg.dragStartY) > 6) sg.dragMoved = true;
+      sg.yaw -= dx * 0.0042;
+      sg.pitch = Math.max(-0.6, Math.min(0.85, sg.pitch + dy * 0.0042));
+      if (sg.connectedIds.length > 0 && sg.dragMoved) {
+        tryClickStarNode(nx, ny);
+      }
+    }
+
+    if (scene === 'DIVE' && dive.spell.active) {
+      dive.spell.trail.push({ x: nx, y: ny });
+      if (dive.spell.trail.length > 36) dive.spell.trail.shift();
+      const hex = getHexNodes();
+      for (const n of hex) {
+        if (Math.hypot(nx - n.x, ny - n.y) < 34) {
+          if (dive.spell.nodes[dive.spell.nodes.length - 1] !== n.idx && !dive.spell.nodes.includes(n.idx)) {
+            dive.spell.nodes.push(n.idx);
+            audio.sfxStarNode(dive.spell.nodes.length - 1);
+            dive.spell.previewName = matchSpell(dive.spell.nodes).name;
+          }
+        }
+      }
+    }
+  });
+
+  window.addEventListener('pointerup', (e) => {
+    if (e.button === 2) {
+      mouse.rightDown = false;
+      if (scene === 'DIVE') releaseSpellCast();
+    } else {
+      mouse.down = false;
+    }
+    sg.dragging = false;
+  });
+
+  canvas.addEventListener('wheel', (e) => {
+    if (scene === 'STARGAZE') {
+      e.preventDefault();
+      sg.wl = Math.max(0, Math.min(1, sg.wl - e.deltaY * 0.0007));
+      document.getElementById('wavelengthSlider').value = Math.round(sg.wl * 100);
+      document.getElementById('wlLabel').textContent = `${wlToNm(sg.wl)}nm`;
+    }
+  }, { passive: false });
+
+  function tryClickStarNode(mx, my) {
+    let best = null;
+    let bestDist = 36;
+    for (const node of sg.lastScreenNodes) {
+      if (node.res < 0.55) continue;
+      const d = Math.hypot(mx - node.x, my - node.y);
+      if (d < bestDist) {
+        bestDist = d;
+        best = node;
+      }
+    }
+    if (!best) return;
+    if (sg.connectedIds.includes(best.starId)) return;
+
+    const c = CONSTELLATIONS.find(x => x.id === best.constId);
+    if (!c) return;
+    // Reset if switching constellation mid-connect
+    if (sg.connectedIds.length > 0 && !c.stars.some(s => s.id === sg.connectedIds[0])) {
+      sg.connectedIds = [];
+    }
+    sg.connectedIds.push(best.starId);
+    audio.sfxStarNode(sg.connectedIds.length - 1);
+
+    if (sg.connectedIds.length >= c.stars.length) {
+      sg.solveFlash = 1.6;
+      sg.lastUnlockedId = c.id;
+      if (!saveData.unlockedConstellations.includes(c.id)) {
+        saveData.unlockedConstellations.push(c.id);
+        if (saveData.equippedConstellations.length < getMaxSlots()) {
+          saveData.equippedConstellations.push(c.id);
+        }
+        audio.updateLayers(saveData.unlockedConstellations.length);
+        persistSave();
+        showToast(`✦ 成功共振星座《${c.name}》！已獲得：${c.buffName}`);
+      } else {
+        showToast(`✦ 再次共振《${c.name}》`);
+      }
+      audio.sfxConstellationUnlock();
+      document.getElementById('btnSGWarpDive').style.display = 'inline-flex';
+      sg.activeQuestId = c.id;
+      updatePoemCard();
+      setTimeout(() => { sg.connectedIds = []; }, 1400);
+    }
+  }
+
+  /* =========================================================
+     12. RENDERERS
+     ========================================================= */
+  function drawHubScene(dt) {
+    // Sky gradient
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#060a18');
+    g.addColorStop(0.55, '#121a35');
+    g.addColorStop(1, '#1d1c2e');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle cosmic nebula glow
+    const neb = ctx.createRadialGradient(W * 0.3, H * 0.28, 10, W * 0.3, H * 0.28, Math.max(W, H) * 0.48);
+    neb.addColorStop(0, 'rgba(91, 226, 255, 0.08)');
+    neb.addColorStop(0.45, 'rgba(255, 179, 71, 0.07)');
+    neb.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = neb;
+    ctx.fillRect(0, 0, W, H);
+
+    // Parallax sky stars
+    const px = mouse.nx * 18;
+    const py = mouse.ny * 10;
+    for (const s of hubStars) {
+      const tw = 0.6 + 0.4 * Math.sin(time * s.tw + s.ph);
+      const sx = s.x * W - px * s.layer;
+      const sy = s.y * H - py * s.layer;
+      ctx.globalAlpha = s.a * tw;
+      ctx.fillStyle = s.hue;
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Drifting stardust
+    for (const d of hubDust) {
+      d.x = (d.x + d.vx * dt + 1) % 1;
+      d.y = (d.y + d.vy * dt + 1) % 1;
+      ctx.globalAlpha = d.a * (0.6 + 0.4 * Math.sin(time * 2 + d.x * 10));
+      ctx.fillStyle = '#ffe6a8';
+      ctx.beginPath();
+      ctx.arc(d.x * W, d.y * H, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    const deckY = H * 0.72;
+
+    // Distant cosmic sea horizon glow
+    const seaG = ctx.createLinearGradient(0, deckY - 60, 0, H);
+    seaG.addColorStop(0, 'rgba(18, 28, 58, 0.5)');
+    seaG.addColorStop(1, '#080c1c');
+    ctx.fillStyle = seaG;
+    ctx.fillRect(0, deckY - 60, W, H - deckY + 60);
+
+    // Iconic Astrolabe Lighthouse Dome (Left-Center)
+    const domeX = W * 0.24 - px * 0.25;
+    const domeY = deckY - 12;
+    ctx.save();
+    ctx.translate(domeX, domeY);
+    // Tower base
+    ctx.fillStyle = '#1b2036';
+    ctx.strokeStyle = 'rgba(242,207,126,0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-48, 0); ctx.lineTo(-34, -145); ctx.lineTo(34, -145); ctx.lineTo(48, 0);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Glowing lantern core inside tower
+    const coreG = ctx.createRadialGradient(0, -165, 6, 0, -165, 92);
+    const bright = 0.28 + saveData.unlockedConstellations.length * 0.12;
+    coreG.addColorStop(0, `rgba(255, 224, 150, ${Math.min(0.95, bright + 0.35)})`);
+    coreG.addColorStop(0.45, `rgba(255, 179, 71, ${bright})`);
+    coreG.addColorStop(1, 'rgba(255, 179, 71, 0)');
+    ctx.fillStyle = coreG;
+    ctx.beginPath();
+    ctx.arc(0, -165, 92, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Brass Astrolabe Rings
+    ctx.strokeStyle = '#f2cf7e';
+    ctx.lineWidth = 2.2;
+    ctx.save();
+    ctx.translate(0, -165);
+    ctx.rotate(time * 0.22);
+    ctx.beginPath(); ctx.ellipse(0, 0, 56, 20, 0.3, 0, Math.PI * 2); ctx.stroke();
+    ctx.rotate(-time * 0.45);
+    ctx.strokeStyle = 'rgba(255, 179, 71, 0.85)';
+    ctx.beginPath(); ctx.ellipse(0, 0, 48, 44, -0.4, 0, Math.PI * 2); ctx.stroke();
+    // Etched golden constellation marks on dome
+    saveData.unlockedConstellations.forEach((cid, i) => {
+      const ang = -Math.PI * 0.85 + i * 0.55;
+      ctx.fillStyle = '#fff5d1';
+      ctx.beginPath();
+      ctx.arc(Math.cos(ang) * 32, Math.sin(ang) * 32, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      if (i > 0) {
+        const pa = -Math.PI * 0.85 + (i - 1) * 0.55;
+        ctx.strokeStyle = '#5be2ff';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(pa) * 32, Math.sin(pa) * 32);
+        ctx.lineTo(Math.cos(ang) * 32, Math.sin(ang) * 32);
+        ctx.stroke();
+      }
+    });
+    ctx.restore();
+    ctx.restore();
+
+    // Cozy Amber Tavern Building (Right)
+    const tavX = W * 0.72 - px * 0.2;
+    ctx.save();
+    ctx.translate(tavX, deckY);
+    ctx.fillStyle = '#221a20';
+    ctx.strokeStyle = 'rgba(242,207,126,0.32)';
+    ctx.lineWidth = 2;
+    ctx.fillRect(-105, -132, 210, 132);
+    ctx.strokeRect(-105, -132, 210, 132);
+    // Warm roof eaves
+    ctx.fillStyle = '#2e211b';
+    ctx.beginPath();
+    ctx.moveTo(-125, -126); ctx.lineTo(0, -178); ctx.lineTo(125, -126);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Glowing amber tavern window
+    const winG = ctx.createRadialGradient(0, -68, 12, 0, -68, 120);
+    winG.addColorStop(0, 'rgba(255, 224, 150, 0.92)');
+    winG.addColorStop(0.5, 'rgba(255, 162, 66, 0.55)');
+    winG.addColorStop(1, 'rgba(255, 126, 54, 0)');
+    ctx.fillStyle = winG;
+    ctx.fillRect(-130, -140, 260, 160);
+    ctx.fillStyle = '#ffcf7a';
+    ctx.fillRect(-62, -96, 124, 58);
+    ctx.strokeStyle = '#3a2718'; ctx.lineWidth = 4;
+    ctx.strokeRect(-62, -96, 124, 58);
+    ctx.beginPath(); ctx.moveTo(0, -96); ctx.lineTo(0, -38); ctx.stroke();
+    // VIP Traveler silhouettes appearing as constellations unlock
+    const vipCount = Math.min(3, saveData.unlockedConstellations.length);
+    for (let v = 0; v < vipCount; v++) {
+      ctx.fillStyle = '#261a14';
+      ctx.beginPath(); ctx.arc(-36 + v * 36, -64, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(-45 + v * 36, -56, 18, 18);
+    }
+    ctx.restore();
+
+    // Wooden Pier Deck
+    ctx.fillStyle = '#2a1d17';
+    ctx.fillRect(0, deckY, W, H - deckY);
+    ctx.strokeStyle = 'rgba(242, 207, 126, 0.25)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, deckY); ctx.lineTo(W, deckY); ctx.stroke();
+    for (let x = 0; x < W; x += 68) {
+      ctx.strokeStyle = 'rgba(0,0,0,0.28)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x, deckY); ctx.lineTo(x - 16, H); ctx.stroke();
+    }
+
+    // Swaying hanging lanterns along pier
+    [0.14, 0.38, 0.56, 0.88].forEach((lx, i) => {
+      const pxPos = lx * W;
+      const sway = Math.sin(time * 1.4 + i * 1.7) * 5;
+      ctx.strokeStyle = '#3b2b22'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(pxPos, deckY); ctx.lineTo(pxPos, deckY - 78); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pxPos, deckY - 78); ctx.lineTo(pxPos + 20, deckY - 78); ctx.stroke();
+      const lg = ctx.createRadialGradient(pxPos + 20 + sway, deckY - 56, 3, pxPos + 20 + sway, deckY - 56, 46);
+      lg.addColorStop(0, 'rgba(255, 224, 150, 0.92)');
+      lg.addColorStop(0.5, 'rgba(255, 179, 71, 0.25)');
+      lg.addColorStop(1, 'rgba(255, 179, 71, 0)');
+      ctx.fillStyle = lg;
+      ctx.beginPath(); ctx.arc(pxPos + 20 + sway, deckY - 56, 46, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffd074';
+      ctx.beginPath(); ctx.roundRect(pxPos + 14 + sway, deckY - 64, 12, 16, 4); ctx.fill();
+    });
+
+    // Moored floating buoy on left
+    const buoyY = deckY + 26 + Math.sin(time * 2.2) * 5;
+    ctx.fillStyle = '#5be2ff';
+    ctx.globalAlpha = 0.7;
+    ctx.beginPath(); ctx.arc(W * 0.08, buoyY, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Hub Photon Keeper player
+    if (scene === 'HUB') {
+      if (keys['KeyA'] || keys['ArrowLeft']) hubPlayer.targetX = Math.max(0.08, hubPlayer.targetX - 0.35 * dt);
+      if (keys['KeyD'] || keys['ArrowRight']) hubPlayer.targetX = Math.min(0.92, hubPlayer.targetX + 0.35 * dt);
+      const diff = hubPlayer.targetX - hubPlayer.x;
+      if (Math.abs(diff) > 0.002) {
+        hubPlayer.facing = diff > 0 ? 1 : -1;
+        hubPlayer.x += diff * Math.min(1, dt * 6);
+      }
+      drawKeeperCharacter(hubPlayer.x * W, deckY - 2, 'particle', hubPlayer.facing, 1.05);
+    } else if (scene === 'INTRO') {
+      drawKeeperCharacter(W * 0.44, deckY - 2, 'particle', 1, 1.05);
+    }
+  }
+
+  function drawKeeperCharacter(x, y, mode, facing, scale = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(facing * scale, scale);
+    if (mode === 'wave') {
+      const aura = ctx.createRadialGradient(0, -24, 4, 0, -24, 34);
+      aura.addColorStop(0, 'rgba(91, 226, 255, 0.95)');
+      aura.addColorStop(0.5, 'rgba(91, 226, 255, 0.25)');
+      aura.addColorStop(1, 'rgba(91, 226, 255, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath(); ctx.arc(0, -24, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#5be2ff'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = -24; i <= 18; i += 3) {
+        const wy = -24 + Math.sin(time * 12 + i * 0.24) * 7;
+        if (i === -24) ctx.moveTo(i, wy); else ctx.lineTo(i, wy);
+      }
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    // Warm golden halo
+    const halo = ctx.createRadialGradient(0, -26, 4, 0, -26, 36);
+    halo.addColorStop(0, 'rgba(255, 226, 150, 0.55)');
+    halo.addColorStop(1, 'rgba(255, 179, 71, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(0, -26, 36, 0, Math.PI * 2); ctx.fill();
+    // Cloak
+    ctx.fillStyle = '#242b48';
+    ctx.strokeStyle = '#f2cf7e';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-12, 0); ctx.lineTo(-9, -34); ctx.lineTo(9, -34); ctx.lineTo(13, 0);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Glowing photon head
+    ctx.fillStyle = '#fff3cf';
+    ctx.beginPath(); ctx.arc(0, -40, 8.5, 0, Math.PI * 2); ctx.fill();
+    // Star staff
+    ctx.strokeStyle = '#f2cf7e'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(11, -6); ctx.lineTo(17, -42); ctx.stroke();
+    ctx.fillStyle = '#ffb347';
+    ctx.beginPath(); ctx.arc(17, -44, 4.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawStargazeScene(dt) {
+    // Smoothly interpolate viewer position to witness 3D star parallax!
+    const lerp = Math.min(1, dt * 3.8);
+    sg.viewerPos.x += (sg.targetPos.x - sg.viewerPos.x) * lerp;
+    sg.viewerPos.y += (sg.targetPos.y - sg.viewerPos.y) * lerp;
+    sg.viewerPos.z += (sg.targetPos.z - sg.viewerPos.z) * lerp;
+
+    if (keys['KeyA'] || keys['ArrowLeft']) sg.yaw += 0.9 * dt;
+    if (keys['KeyD'] || keys['ArrowRight']) sg.yaw -= 0.9 * dt;
+    if (keys['KeyW'] || keys['ArrowUp']) sg.pitch = Math.min(0.85, sg.pitch + 0.7 * dt);
+    if (keys['KeyS'] || keys['ArrowDown']) sg.pitch = Math.max(-0.6, sg.pitch - 0.7 * dt);
+    if (sg.vpId === 'icecliff') {
+      if (keys['KeyQ']) sg.tiltDeg = Math.max(-45, sg.tiltDeg - 35 * dt);
+      if (keys['KeyE']) sg.tiltDeg = Math.min(45, sg.tiltDeg + 35 * dt);
+      document.getElementById('tiltSlider').value = Math.round(sg.tiltDeg);
+      document.getElementById('tiltLabel').textContent = `${Math.round(sg.tiltDeg)}°`;
+    }
+
+    const vp = VIEWPOINTS[sg.vpId] || VIEWPOINTS.harbor;
+    const tiltRad = (sg.tiltDeg * Math.PI) / 180;
+
+    // Sky backdrop tinted by wavelength
+    const r = Math.round(6 + (1 - sg.wl) * 34);
+    const b = Math.round(24 + sg.wl * 42);
+    const gCol = Math.round(10 + Math.sin(sg.wl * Math.PI) * 14);
+    ctx.fillStyle = `rgb(${r},${gCol},${b})`;
+    ctx.fillRect(0, 0, W, H);
+
+    // Nebula fog overlay
+    if (vp.fog > 0) {
+      const ng = ctx.createRadialGradient(W * 0.5, H * 0.45, 40, W * 0.5, H * 0.45, Math.max(W, H) * 0.65);
+      ng.addColorStop(0, vp.fogColor);
+      ng.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = ng;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Sinking Blue Moon horizon at Ice Cliff
+    if (sg.vpId === 'icecliff') {
+      ctx.save();
+      ctx.translate(W / 2, H * 0.72);
+      ctx.rotate(tiltRad);
+      const mg = ctx.createRadialGradient(-20, 12, 8, -20, 12, 95);
+      mg.addColorStop(0, 'rgba(130, 210, 255, 0.85)');
+      mg.addColorStop(0.5, 'rgba(91, 160, 255, 0.25)');
+      mg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = mg;
+      ctx.beginPath(); ctx.arc(-20, 12, 95, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0a1228';
+      ctx.fillRect(-W, 24, W * 2, H);
+      ctx.strokeStyle = 'rgba(91,226,255,0.45)';
+      ctx.beginPath(); ctx.moveTo(-W, 24); ctx.lineTo(W, 24); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Background 3D galactic stars
+    for (const s of bgGalacticStars) {
+      const p = projectStar(s, sg.viewerPos, sg.yaw, sg.pitch, tiltRad);
+      if (!p || p.x < -20 || p.x > W + 20 || p.y < -20 || p.y > H + 20) continue;
+      let alpha = 0.65 + 0.3 * Math.sin(time * s.tw + s.ph);
+      if (vp.fog > 0.4 && s.dimInFog) alpha *= 0.25;
+      // Redshift/violet filter softens普通 background stars
+      if (Math.abs(sg.wl - 0.5) > 0.28) alpha *= 0.42;
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = s.tint;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(0.7, s.mag * (280 / Math.max(180, p.dist))), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Constellation stars & live resonance check
+    sg.lastScreenNodes = [];
+    let bestRes = 0;
+    let bestConstName = '';
+    for (const c of CONSTELLATIONS) {
+      const res = checkConstellationResonance(c);
+      if (res > bestRes) { bestRes = res; bestConstName = c.name; }
+      const solved = saveData.unlockedConstellations.includes(c.id);
+
+      const pts = c.stars.map(st => ({ st, p: projectStar(st, sg.viewerPos, sg.yaw, sg.pitch, tiltRad) }));
+
+      // Draw already solved or actively connected edges
+      ctx.lineWidth = solved ? 2.4 : 2;
+      ctx.strokeStyle = c.color;
+      for (const [i, j] of c.edges) {
+        const a = pts[i], b = pts[j];
+        if (!a.p || !b.p) continue;
+        const bothConn = sg.connectedIds.includes(a.st.id) && sg.connectedIds.includes(b.st.id);
+        if (solved || bothConn) {
+          ctx.globalAlpha = solved ? 0.55 + res * 0.4 : 0.95;
+          ctx.beginPath(); ctx.moveTo(a.p.x, a.p.y); ctx.lineTo(b.p.x, b.p.y); ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // Draw key stars
+      for (const { st, p } of pts) {
+        if (!p) continue;
+        let vis = 0.25 + res * 0.75;
+        if (st.targetWavelength !== undefined) {
+          const d = Math.abs(sg.wl - st.targetWavelength);
+          vis = Math.max(0.06, 1 - d / 0.25);
+        } else if (st.nebulaOnly && sg.vpId !== 'amberfog') {
+          vis *= 0.35;
+        }
+        const glowR = st.mag * (4.5 + res * 4.5);
+        const gr = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, glowR);
+        gr.addColorStop(0, st.tint);
+        gr.addColorStop(0.35, c.color);
+        gr.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = vis;
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2); ctx.fill();
+
+        if (res >= 0.55) {
+          const ringR = 13 + Math.sin(time * 5 + p.x) * 3;
+          ctx.strokeStyle = sg.connectedIds.includes(st.id) ? '#5be2ff' : c.color;
+          ctx.lineWidth = sg.connectedIds.includes(st.id) ? 2.4 : 1.4;
+          ctx.beginPath(); ctx.arc(p.x, p.y, ringR, 0, Math.PI * 2); ctx.stroke();
+          sg.lastScreenNodes.push({ starId: st.id, constId: c.id, x: p.x, y: p.y, res });
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // Subtle Astrolabe Reticle at center
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.strokeStyle = bestRes > 0.6 ? `rgba(242, 207, 126, ${0.35 + bestRes * 0.5})` : 'rgba(242,207,126,0.18)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(0, 0, 26 + bestRes * 8, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(-18, 0); ctx.moveTo(18, 0); ctx.lineTo(36, 0); ctx.stroke();
+    ctx.restore();
+
+    if (sg.solveFlash > 0) {
+      sg.solveFlash = Math.max(0, sg.solveFlash - dt);
+      ctx.fillStyle = `rgba(255, 226, 150, ${sg.solveFlash * 0.16})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    const pill = document.getElementById('resonancePill');
+    if (bestRes >= 0.6) {
+      pill.textContent = `✦ 共振偵測：《${bestConstName}》 ${Math.round(bestRes * 100)}% — 依序點擊或拖曳連線！`;
+      pill.style.color = '#ffe8a8';
+      pill.style.borderColor = '#f2cf7e';
+    } else {
+      pill.textContent = '拖曳或 WASD 轉動星空・滾輪調頻 λ・依詩歌尋找星位';
+      pill.style.color = 'var(--text-muted)';
+      pill.style.borderColor = 'rgba(242,207,126,0.3)';
+    }
+  }
+
+  function updateAndDrawDive(dtRaw) {
+    if (hitstop > 0) {
+      hitstop -= dtRaw;
+      renderDiveWorld();
+      return;
+    }
+    const timeScale = dive.spell.active ? 0.25 : 1.0;
+    const dt = dtRaw * timeScale;
+    const p = dive.player;
+    const sec = dive.sector;
+    const floorY = H * dive.floorY;
+
+    if (!dive.finished) {
+      // Player physics
+      const heavyPenalty = 1 - Math.min(0.45, getHeavyCount() * 0.14);
+      const speed = (p.mode === 'wave' ? 350 : 285) * heavyPenalty;
+      let move = 0;
+      if (keys['KeyA'] || keys['ArrowLeft']) move -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) move += 1;
+      if (move !== 0) p.facing = move > 0 ? 1 : -1;
+      p.vx = move * speed;
+
+      if (p.mode === 'wave') {
+        const flyY = (keys['KeyW'] || keys['ArrowUp'] || keys['Space'] ? -1 : 0) + (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
+        p.vy = flyY * 220;
+      } else {
+        p.vy += 680 * dt;
+        if ((keys['KeyW'] || keys['ArrowUp'] || keys['Space']) && (p.grounded || p.y > floorY - 120)) {
+          p.vy = Math.max(p.vy - 920 * dt, -310);
+          p.grounded = false;
+        }
+      }
+
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+
+      // Double-slit gate collision
+      if (!dive.gate.open && Math.abs(p.x - dive.gate.x) < 22) {
+        if (p.mode === 'particle') {
+          p.x = p.x < dive.gate.x ? dive.gate.x - 23 : dive.gate.x + 23;
+          spawnFloat(dive.gate.x, p.y - 34, '切換波態穿過雙縫!', '#5be2ff');
+        } else {
+          // Phasing through in Wave mode triggers Double-Slit Resonance!
+          dive.gate.open = true;
+          dive.gate.openedAt = time;
+          dive.runStats.gateSolved = true;
+          spawnBurst(dive.gate.x, floorY - 130, '#5be2ff', 28);
+          spawnFloat(dive.gate.x, floorY - 180, '雙縫共振・密室開啟!', '#5be2ff', true);
+          audio.sfxDoubleSlit();
+          shakeMag = 8;
+        }
+      }
+
+      p.x = Math.max(30, Math.min(dive.worldW - 30, p.x));
+      if (p.y >= floorY - 4) { p.y = floorY - 4; p.vy = 0; p.grounded = true; }
+      if (p.y < 60) { p.y = 60; p.vy = 0; }
+
+      if (p.invuln > 0) p.invuln -= dt;
+      if (p.shieldTimer > 0) p.shieldTimer -= dt;
+      if (p.fireCd > 0) p.fireCd -= dt;
+      p.mana = Math.min(p.maxMana, p.mana + dt * 11);
+
+      // Coherence drain (Dave the Diver greed loop)
+      let drain = 1.65 * sec.drainMult * (hasBuff('whale') ? 0.7 : 1);
+      if (p.mode === 'wave') drain *= 1.25 + getHeavyCount() * 0.25;
+      p.coherence -= drain * dt;
+      if (p.coherence <= 0) {
+        p.coherence = 0;
+        finishDive(false);
+      }
+
+      // Photon bolt shooting
+      if (mouse.down && !dive.spell.active && p.fireCd <= 0) {
+        const ang = Math.atan2(mouse.y - (p.y - 20), (mouse.x + dive.camX) - p.x);
+        dive.bullets.push({ x: p.x, y: p.y - 20, vx: Math.cos(ang) * 760, vy: Math.sin(ang) * 760, life: 0.9, dmg: 18 });
+        p.fireCd = 0.2;
+        audio.tone(660, 0.06, 'triangle', 0.07, 420);
+      }
+
+      // Check extraction beacons
+      for (const b of dive.beacons) {
+        if (Math.hypot(p.x - b.x, p.y - floorY) < 42 && dive.cargo.length > 0 && keys['KeyF']) {
+          finishDive(true);
+        }
+      }
+
+      // Trail
+      if (p.mode === 'wave' || Math.abs(p.vx) > 80) {
+        p.dashTrail.push({ x: p.x, y: p.y - 18, life: 0.35, color: p.mode === 'wave' ? '#5be2ff' : '#f2cf7e' });
+        if (p.dashTrail.length > 18) p.dashTrail.shift();
+      }
+    }
+
+    // Update bullets vs enemies & crystals
+    for (let i = dive.bullets.length - 1; i >= 0; i--) {
+      const b = dive.bullets[i];
+      b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+      let hit = false;
+      for (const e of dive.enemies) {
+        if (e.hp > 0 && Math.hypot(b.x - e.x, b.y - e.y) < e.r + 6) {
+          let dmg = b.dmg;
+          if (e.waveMark > 0 && dive.player.mode === 'particle') {
+            dmg = Math.round(dmg * 2.2);
+            e.waveMark = 0;
+            dive.runStats.collapses++;
+            saveData.collapses = (saveData.collapses || 0) + 1;
+            if (hasBuff('chalice')) dive.player.coherence = Math.min(dive.player.maxCoherence, dive.player.coherence + 8);
+            spawnFloat(e.x, e.y - 34, '坍縮爆裂!', '#5be2ff', true);
+            audio.sfxCollapse();
+            hitstop = 0.04;
+            shakeMag = 7;
+          } else {
+            spawnFloat(e.x, e.y - 20, `${dmg}`, '#f2cf7e');
+          }
+          e.hp -= dmg;
+          hit = true;
+          spawnBurst(b.x, b.y, '#f2cf7e', 6);
+          break;
+        }
+      }
+      if (!hit) {
+        for (const c of dive.crystals) {
+          if (c.hp > 0 && Math.hypot(b.x - c.x, b.y - c.y) < c.r + 8) {
+            c.hp -= b.dmg;
+            hit = true;
+            spawnBurst(b.x, b.y, c.type === 'amber' ? '#ffb347' : '#5be2ff', 5);
+            break;
+          }
+        }
+      }
+      if (hit || b.life <= 0) dive.bullets.splice(i, 1);
+    }
+
+    // Arrows (piercing)
+    for (let i = dive.arrows.length - 1; i >= 0; i--) {
+      const a = dive.arrows[i];
+      a.x += a.vx * dt; a.y += a.vy * dt; a.life -= dt;
+      dive.enemies.forEach(e => {
+        if (e.hp > 0 && Math.hypot(a.x - e.x, a.y - e.y) < e.r + 18) {
+          e.hp -= a.dmg;
+          spawnBurst(e.x, e.y, '#f2cf7e', 10);
+          spawnFloat(e.x, e.y - 26, `${a.dmg}`, '#ffe8a8', true);
+        }
+      });
+      dive.crystals.forEach(c => {
+        if (c.hp > 0 && Math.hypot(a.x - c.x, a.y - c.y) < c.r + 18) c.hp -= 50;
+      });
+      if (a.life <= 0) dive.arrows.splice(i, 1);
+    }
+
+    // Hooks
+    for (let i = dive.hooks.length - 1; i >= 0; i--) {
+      const h = dive.hooks[i];
+      h.t += dt * 4;
+      if (h.t >= 1) {
+        dive.pickups.forEach(pk => {
+          if (Math.hypot(pk.x - h.tx, pk.y - h.ty) < 95) { pk.x = dive.player.x; pk.y = dive.player.y; }
+        });
+        dive.enemies.forEach(e => {
+          if (e.hp > 0 && Math.hypot(e.x - h.tx, e.y - h.ty) < 60) {
+            e.hp -= 28;
+            e.x = (e.x + dive.player.x) * 0.5;
+            spawnBurst(e.x, e.y, '#ffe3a8', 8);
+          }
+        });
+        dive.hooks.splice(i, 1);
+      }
+    }
+
+    // Broken crystals -> pickups
+    for (let i = dive.crystals.length - 1; i >= 0; i--) {
+      const c = dive.crystals[i];
+      if (c.hp <= 0) {
+        dive.runStats.crystalsMined++;
+        spawnBurst(c.x, c.y, c.type === 'amber' ? '#ffb347' : (c.type === 'ice' ? '#5be2ff' : '#f2cf7e'), 14);
+        dive.pickups.push({ x: c.x, y: c.y, vx: (Math.random() - 0.5) * 90, vy: -120, type: c.type, age: 0, ignoreTime: 0.1 });
+        if (hasBuff('wyrm')) {
+          dive.pickups.push({ x: c.x, y: c.y, vx: (Math.random() - 0.5) * 120, vy: -100, type: 'shards', age: 0, ignoreTime: 0.1 });
+        }
+        dive.crystals.splice(i, 1);
+      }
+    }
+
+    // Enemies AI & wave marking
+    for (let i = dive.enemies.length - 1; i >= 0; i--) {
+      const e = dive.enemies[i];
+      if (e.hp <= 0) {
+        dive.runStats.kills++;
+        spawnBurst(e.x, e.y, '#ff7e36', 18);
+        dive.pickups.push({ x: e.x, y: e.y, vx: 0, vy: -110, type: Math.random() < 0.35 ? 'ice' : 'shards', age: 0, ignoreTime: 0 });
+        dive.enemies.splice(i, 1);
+        continue;
+      }
+      e.phase += dt * 2.2;
+      if (e.waveMark > 0) e.waveMark -= dt;
+      if (e.type === 'beast') {
+        e.x = e.homeX + Math.sin(e.phase * 0.7) * 85;
+        e.y += Math.sin(e.phase) * 18 * dt;
+      }
+      // Passing through in Wave mode marks enemy with Resonance Ripple!
+      const dp = Math.hypot(e.x - p.x, e.y - (p.y - 18));
+      if (dp < e.r + p.r + 8) {
+        if (p.mode === 'wave') {
+          if (e.waveMark <= 0) {
+            e.waveMark = 4.5;
+            spawnFloat(e.x, e.y - 26, '共振波紋!', '#5be2ff');
+            audio.sfxModeToggle(true);
+          }
+        } else if (p.invuln <= 0) {
+          p.coherence -= 12;
+          p.invuln = 0.85;
+          shakeMag = 6;
+          audio.sfxHit();
+        }
+      }
+      e.shootCd -= dt;
+      if (e.shootCd <= 0 && Math.abs(e.x - p.x) < 540) {
+        const ang = Math.atan2((p.y - 18) - e.y, p.x - e.x);
+        dive.enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 230, vy: Math.sin(ang) * 230, life: 3.0 });
+        e.shootCd = e.type === 'turret' ? 1.85 : 2.6;
+      }
+    }
+
+    // Enemy bullets vs player / shield
+    for (let i = dive.enemyBullets.length - 1; i >= 0; i--) {
+      const b = dive.enemyBullets[i];
+      b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+      const d = Math.hypot(b.x - p.x, b.y - (p.y - 18));
+      if (p.shieldTimer > 0 && d < 46) {
+        dive.bullets.push({ x: b.x, y: b.y, vx: -b.vx * 2.2, vy: -b.vy * 2.2, life: 1.0, dmg: 44 });
+        p.coherence = Math.min(p.maxCoherence, p.coherence + 12);
+        spawnFloat(p.x, p.y - 36, '彈反 +12!', '#5be2ff');
+        audio.sfxShield();
+        dive.enemyBullets.splice(i, 1);
+        continue;
+      }
+      if (d < p.r + 6 && p.mode === 'particle' && p.invuln <= 0) {
+        p.coherence -= 10;
+        p.invuln = 0.65;
+        shakeMag = 5;
+        audio.sfxHit();
+        dive.enemyBullets.splice(i, 1);
+        continue;
+      }
+      if (b.life <= 0) dive.enemyBullets.splice(i, 1);
+    }
+
+    // Pickups magnetic pull
+    for (let i = dive.pickups.length - 1; i >= 0; i--) {
+      const pk = dive.pickups[i];
+      pk.age += dt;
+      if (pk.ignoreTime > 0) pk.ignoreTime -= dt;
+      pk.vy += 320 * dt;
+      pk.x += pk.vx * dt; pk.y += pk.vy * dt;
+      if (pk.y > floorY - 8) { pk.y = floorY - 8; pk.vy *= -0.35; pk.vx *= 0.8; }
+      const d = Math.hypot(pk.x - p.x, pk.y - (p.y - 18));
+      if (pk.ignoreTime <= 0 && d < 140) {
+        pk.x += (p.x - pk.x) * Math.min(1, dt * 8);
+        pk.y += (p.y - 18 - pk.y) * Math.min(1, dt * 8);
+      }
+      if (pk.ignoreTime <= 0 && d < 28) {
+        if (addCargo(pk.type)) dive.pickups.splice(i, 1);
+      }
+    }
+
+    // Particles & float texts
+    for (let i = dive.particles.length - 1; i >= 0; i--) {
+      const pt = dive.particles[i];
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+      if (pt.life <= 0) dive.particles.splice(i, 1);
+    }
+    for (let i = dive.floatTexts.length - 1; i >= 0; i--) {
+      const f = dive.floatTexts[i];
+      f.y += f.vy * dt; f.life -= dt * 1.1;
+      if (f.life <= 0) dive.floatTexts.splice(i, 1);
+    }
+    if (dive.whaleFx) {
+      dive.whaleFx.x += dive.whaleFx.speed * dt;
+      dive.whaleFx.life -= dt;
+      if (dive.whaleFx.life <= 0) dive.whaleFx = null;
+    }
+
+    // Camera follow
+    const targetCam = Math.max(0, Math.min(dive.worldW - W, p.x - W * 0.38));
+    dive.camX += (targetCam - dive.camX) * Math.min(1, dtRaw * 6);
+
+    // Update DOM HUD bars
+    document.getElementById('barCoherence').style.width = `${Math.max(0, (p.coherence / p.maxCoherence) * 100)}%`;
+    document.getElementById('valCoherence').textContent = `${Math.ceil(p.coherence)}`;
+    document.getElementById('barMana').style.width = `${Math.max(0, (p.mana / p.maxMana) * 100)}%`;
+    document.getElementById('valMana').textContent = `${Math.ceil(p.mana)}`;
+    document.getElementById('diveCargo').textContent = `${dive.cargo.length}/${getMaxCargo()}`;
+
+    renderDiveWorld();
+  }
+
+  function renderDiveWorld() {
+    const sec = dive.sector;
+    const floorY = H * dive.floorY;
+
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, sec.bgTop);
+    bg.addColorStop(1, sec.bgBot);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Parallax nebula ruins
+    ctx.fillStyle = 'rgba(255,255,255,0.04)';
+    for (let i = 0; i < 12; i++) {
+      const rx = ((i * 290) - dive.camX * 0.35) % (W + 400);
+      ctx.fillRect(rx < -100 ? rx + W + 400 : rx, floorY - 120 - (i % 3) * 40, 44, 160);
+    }
+
+    // Whale spell background visual
+    if (dive.whaleFx) {
+      const w = dive.whaleFx;
+      ctx.save();
+      ctx.translate(w.x - dive.camX, w.y + Math.sin(time * 3) * 18);
+      ctx.globalAlpha = Math.min(0.85, w.life * 0.7);
+      const wg = ctx.createRadialGradient(0, 0, 10, 0, 0, 160);
+      wg.addColorStop(0, '#ffe3a8');
+      wg.addColorStop(0.5, 'rgba(255,179,71,0.4)');
+      wg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = wg;
+      ctx.beginPath(); ctx.ellipse(0, 0, 150, 58, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff2cc'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-120, 0); ctx.quadraticCurveTo(-20, -48, 95, -6); ctx.quadraticCurveTo(135, -36, 150, -28);
+      ctx.quadraticCurveTo(128, 0, 148, 30); ctx.quadraticCurveTo(118, 22, 92, 6);
+      ctx.quadraticCurveTo(-20, 44, -120, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.translate(-dive.camX, 0);
+
+    // Floor canyon
+    ctx.fillStyle = '#121626';
+    ctx.fillRect(0, floorY, dive.worldW, H - floorY);
+    ctx.strokeStyle = sec.accent;
+    ctx.globalAlpha = 0.5;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(dive.worldW, floorY); ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Beacons
+    for (const b of dive.beacons) {
+      const bgGlow = ctx.createRadialGradient(b.x, floorY - 40, 4, b.x, floorY - 40, 74);
+      bgGlow.addColorStop(0, 'rgba(91,226,255,0.6)');
+      bgGlow.addColorStop(1, 'rgba(91,226,255,0)');
+      ctx.fillStyle = bgGlow;
+      ctx.beginPath(); ctx.arc(b.x, floorY - 40, 74, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#5be2ff';
+      ctx.fillRect(b.x - 4, floorY - 78, 8, 78);
+      ctx.fillStyle = '#e6fbff';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(b.label, b.x, floorY - 88);
+    }
+
+    // Double-slit gate
+    if (!dive.gate.open) {
+      const gx = dive.gate.x;
+      ctx.fillStyle = 'rgba(91, 226, 255, 0.2)';
+      ctx.fillRect(gx - 8, 80, 16, floorY - 80);
+      ctx.strokeStyle = '#5be2ff'; ctx.lineWidth = 3;
+      ctx.strokeRect(gx - 8, 80, 16, floorY - 80);
+      // Two bright slits
+      ctx.fillStyle = '#060a18';
+      ctx.fillRect(gx - 9, floorY - 170, 18, 28);
+      ctx.fillRect(gx - 9, floorY - 96, 18, 28);
+      ctx.fillStyle = '#b7f2ff';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('雙縫密室（波態穿過）', gx, 70);
+    }
+
+    // Crystals
+    for (const c of dive.crystals) {
+      const col = c.type === 'amber' ? '#ffb347' : (c.type === 'ice' ? '#5be2ff' : '#f2cf7e');
+      ctx.save();
+      ctx.translate(c.x, c.y + Math.sin(time * 2.5 + c.pulse) * 4);
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(0, -c.r); ctx.lineTo(c.r * 0.72, 0); ctx.lineTo(0, c.r); ctx.lineTo(-c.r * 0.72, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    // Pickups
+    for (const pk of dive.pickups) {
+      const col = pk.type === 'amber' ? '#ffb347' : (pk.type === 'ice' ? '#5be2ff' : '#f2cf7e');
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(pk.x, pk.y, pk.type === 'amber' ? 9 : 6, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Enemies
+    for (const e of dive.enemies) {
+      ctx.save();
+      ctx.translate(e.x, e.y);
+      if (e.waveMark > 0) {
+        ctx.strokeStyle = '#5be2ff'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 0, e.r + 10 + Math.sin(time * 10) * 3, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.fillStyle = e.type === 'turret' ? '#5e2b5e' : '#7a2c44';
+      ctx.strokeStyle = e.type === 'turret' ? '#a970ff' : '#ff4f5e';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, e.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // HP bar
+      ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(-18, -e.r - 12, 36, 5);
+      ctx.fillStyle = '#ff4f5e'; ctx.fillRect(-18, -e.r - 12, 36 * Math.max(0, e.hp / e.maxHp), 5);
+      ctx.restore();
+    }
+
+    // Player trail
+    for (const tr of dive.player.dashTrail) {
+      ctx.globalAlpha = tr.life * 1.4;
+      ctx.fillStyle = tr.color;
+      ctx.beginPath(); ctx.arc(tr.x, tr.y, 7 * tr.life + 2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Player
+    drawKeeperCharacter(dive.player.x, dive.player.y, dive.player.mode, dive.player.facing, 1);
+
+    // Shield visual
+    if (dive.player.shieldTimer > 0) {
+      ctx.strokeStyle = '#5be2ff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(dive.player.x, dive.player.y - 20, 44, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Bullets
+    ctx.fillStyle = '#fff2b2';
+    for (const b of dive.bullets) { ctx.beginPath(); ctx.arc(b.x, b.y, 5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = '#ff4f5e';
+    for (const b of dive.enemyBullets) { ctx.beginPath(); ctx.arc(b.x, b.y, 6, 0, Math.PI * 2); ctx.fill(); }
+
+    // Arrows
+    ctx.strokeStyle = '#f2cf7e'; ctx.lineWidth = 5;
+    for (const a of dive.arrows) {
+      ctx.beginPath();
+      ctx.moveTo(a.x - Math.cos(a.ang) * 38, a.y - Math.sin(a.ang) * 38);
+      ctx.lineTo(a.x, a.y);
+      ctx.stroke();
+    }
+
+    // Hooks
+    ctx.strokeStyle = '#ffe3a8'; ctx.lineWidth = 3;
+    for (const h of dive.hooks) {
+      ctx.beginPath();
+      ctx.moveTo(dive.player.x, dive.player.y - 20);
+      ctx.lineTo(h.tx, h.ty);
+      ctx.stroke();
+    }
+
+    // Particles
+    for (const pt of dive.particles) {
+      ctx.globalAlpha = Math.max(0, pt.life * 1.4);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Float texts
+    ctx.textAlign = 'center';
+    for (const f of dive.floatTexts) {
+      ctx.globalAlpha = Math.max(0, f.life);
+      ctx.fillStyle = f.color;
+      ctx.font = f.big ? 'bold 20px sans-serif' : 'bold 14px sans-serif';
+      ctx.fillText(f.text, f.x, f.y);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    // 2D Astrolabe One-Stroke Spell Overlay
+    if (dive.spell.active) {
+      ctx.fillStyle = 'rgba(6, 10, 24, 0.56)';
+      ctx.fillRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2;
+      const rad = Math.min(W, H) * 0.24;
+      ctx.strokeStyle = 'rgba(242, 207, 126, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+
+      // Trail
+      if (dive.spell.trail.length > 1) {
+        ctx.strokeStyle = '#5be2ff'; ctx.lineWidth = 4;
+        ctx.beginPath();
+        dive.spell.trail.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        ctx.stroke();
+      }
+      // Connected nodes
+      const hex = getHexNodes();
+      if (dive.spell.nodes.length > 1) {
+        ctx.strokeStyle = '#f2cf7e'; ctx.lineWidth = 4;
+        ctx.beginPath();
+        dive.spell.nodes.forEach((nid, idx) => {
+          const n = hex[nid];
+          if (idx === 0) ctx.moveTo(n.x, n.y); else ctx.lineTo(n.x, n.y);
+        });
+        ctx.stroke();
+      }
+      for (const n of hex) {
+        const sel = dive.spell.nodes.includes(n.idx);
+        ctx.fillStyle = sel ? '#fff2cc' : 'rgba(242,207,126,0.28)';
+        ctx.strokeStyle = sel ? '#5be2ff' : '#f2cf7e';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(n.x, n.y, sel ? 16 : 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = '#ffe8a8';
+      ctx.font = 'bold 20px serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(dive.spell.previewName, cx, cy - rad - 28);
+    }
+  }
+
+  function drawWarpTransition(dt) {
+    warpState.timer -= dt;
+    ctx.fillStyle = '#070b18';
+    ctx.fillRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2;
+    for (let i = 0; i < 65; i++) {
+      const a = (i / 65) * Math.PI * 2 + time * 0.4;
+      const len = 40 + ((i * 53 + time * 1400) % Math.max(W, H));
+      ctx.strokeStyle = i % 3 === 0 ? '#5be2ff' : (i % 3 === 1 ? '#f2cf7e' : '#a970ff');
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * len * 0.5, cy + Math.sin(a) * len * 0.5);
+      ctx.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#fff3cf';
+    ctx.font = 'bold 22px serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('化波躍遷中…', cx, cy);
+
+    if (warpState.timer <= 0) {
+      initDive(warpState.sectorId);
+    }
+  }
+
+  /* =========================================================
+     13. MAIN LOOP
+     ========================================================= */
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+    lastTs = ts;
+    time += dt;
+
+    ctx.save();
+    if (shakeMag > 0.2) {
+      ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
+      shakeMag *= Math.pow(0.08, dt);
+    } else {
+      shakeMag = 0;
+    }
+
+    if (scene === 'TITLE' || scene === 'INTRO' || scene === 'HUB') drawHubScene(dt);
+    else if (scene === 'STARGAZE') drawStargazeScene(dt);
+    else if (scene === 'WARP') drawWarpTransition(dt);
+    else if (scene === 'DIVE') updateAndDrawDive(dt);
+
+    ctx.restore();
+    requestAnimationFrame(loop);
+  }
+
+  setUIMode('TITLE');
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
